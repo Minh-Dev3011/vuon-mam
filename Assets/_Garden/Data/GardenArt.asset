@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: GardenArt
   m_EditorClassIdentifier: Assembly-CSharp::VuonMam.GardenArt
   Crops:
-  - {fileID: 771784091, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: 1733583414, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: -2126009194, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: 1451348229, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: 1278806893, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: -550275357, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: -1537084372, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
-  - {fileID: 973388081, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: 523551454, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: 1081242751, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: 345531907, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: -424235311, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: -1395005664, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: -1754650795, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: -1610398738, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  - {fileID: 1634999499, guid: c803770a307558540a233c58a5b02fe5, type: 3}
+  RainBackground: {fileID: 21300000, guid: 58cdc9bdf4c51bc4aad11d64f65a10e1, type: 3}
+  SettingsIcon: {fileID: 21300000, guid: 0af9a840488be8e418073a8bb3d6d4c6, type: 3}
   Illustration: {fileID: 21300000, guid: 993c3827e2704fd4db664c4a2d873898, type: 3}
   RoundedSurface: {fileID: 21300000, guid: c92c909a7cfdcfb48aa20590dd5bcd62, type: 3}

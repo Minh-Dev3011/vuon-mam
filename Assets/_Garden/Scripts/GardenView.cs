@@ -12,7 +12,6 @@ namespace VuonMam
         public RectTransform SettingsOverlay;
         public RectTransform SettingsPanel;
         public RectTransform Transition;
-        public RectTransform Board;
         public RectTransform TileLayer;
         public RectTransform EffectsLayer;
         public RectTransform[] Slots;
@@ -26,7 +25,6 @@ namespace VuonMam
         public Button Sound;
         public Button Music;
 
-        public Text Remaining;
         public Text ResultTitle;
         public Text ResultSubtitle;
         public Text SoundState;

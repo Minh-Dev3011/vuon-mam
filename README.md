@@ -19,7 +19,7 @@ Demo dùng chuột và cảm ứng qua Unity Input System. Scene đã có đầy
 | Result | Dùng chung cho thắng và thua. Hiển thị tiêu đề tương ứng, **Replay** tạo ván mới và **Home** về màn hình chính. |
 | Settings | Popup dùng từ Home và Game, có bật/tắt **Sound**, **Music** và nút **Đóng**. |
 
-**Hướng hình ảnh.** Khu vườn ấm với nền kem, khay gỗ và các icon rau củ có silhouette khác nhau. Giao diện dùng chung kiểu bo góc, bảng màu và chất liệu. Khi match, hạt màu văng từ khay lúc bộ ba thu nhỏ. Minh họa, sprite, font và giấy phép được ghi trong [tài liệu hình ảnh](Docs/Art.md). Nhạc nền và bảy hiệu ứng âm thanh được tổng hợp riêng cho demo.
+**Hướng hình ảnh.** Màn Game dùng chủ đề Vườn sau mưa với nền xanh teal, tile giấy màu ngà và khay xanh bạc hà. Màn chơi chỉ hiện bàn tile, khay và nút bánh răng. Khi match, hạt màu văng từ khay lúc bộ ba thu nhỏ. Minh họa, sprite, font và giấy phép được ghi trong [tài liệu hình ảnh](Docs/Art.md). Nhạc nền và bảy hiệu ứng âm thanh được tổng hợp riêng cho demo.
 
 **Luật xử lý.** Tile hợp lệ bay vào khay và xếp cạnh tile cùng loại. Đủ ba thì xóa bộ ba và dồn khay. Xử lý match trước khi kiểm tra khay đầy. Thắng khi bàn đã sạch và khay đã xử lý xong bộ cuối. Thua khi khay còn đủ bảy tile sau khi kiểm tra match.
 
@@ -39,30 +39,21 @@ Tính từ ngày nhận đề. Mỗi ngày có một mốc kiểm tra để bi�
 
 ## Thiết kế level
 
-Có tám loại tile, mỗi loại xuất hiện đúng ba lần. Dùng một tile phía trên để che đúng hai tile cạnh nhau ở lớp dưới trên cùng hàng. Cột T1 che cột L1 và L2. Cột T2 che cột L3 và L4. Định danh như `R1T2` nghĩa là hàng R1, cột T2. Khi triển khai, đặt các tile trên lệch theo chiều dọc vừa đủ để người chơi thấy một phần tile dưới.
-
-| Hàng | L1 | L2 | L3 | L4 | T1 | T2 |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 | B | G | H | C | A | A |
-| R2 | B | C | D | H | A | B |
-| R3 | D | E | G | F | C | D |
-| R4 | E | F | G | H | E | F |
-
-| Ký hiệu | A | B | C | D | E | F | G | H |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tile | Dâu | Cà rốt | Nấm | Nho | Việt quất | Bắp | Súp lơ | Bí đỏ |
+Có tám loại tile, mỗi loại xuất hiện ba lần. Lớp trên có 16 tile xếp sát thành ba cụm, cụm giữa thấp hơn hai bên. Tám tile lớp dưới đặt lệch để lộ một phần icon. Một tile ở lớp dưới chỉ sáng và nhận thao tác khi mọi tile lớp trên đang che nó đã được lấy.
 
 ### Kiểm thử level
 
-- **Thắng.** Chọn theo từng bộ từ trái sang phải. A `R1T1 R1T2 R2T1`, B `R2T2 R1L1 R2L1`, C `R3T1 R1L4 R2L2`, D `R3T2 R2L3 R3L1`, E `R4T1 R3L2 R4L1`, F `R4T2 R3L4 R4L2`, G `R1L2 R3L3 R4L3`, H `R1L3 R2L4 R4L4`. Bàn và khay rỗng sau bộ cuối.
-- **Thua.** Chọn `R1T1 R2T2 R3T1 R3T2 R4T1 R4T2 R1L2`. Khay có bảy loại khác nhau và chuyển sang Result thua.
-- **Match ở ô thứ 7.** Chọn `R1T1 R2T2 R3T1 R3T2 R4T1 R1T2 R2T1`. Ba tile A được gom rồi xóa. Khay còn bốn tile B, C, D, E và ván tiếp tục.
-- **Tile bị che.** Đầu ván chạm `R1L2`. Tile và khay giữ nguyên. Chọn `R1T1` để mở `R1L1` và `R1L2`.
+Dùng số ID trên tên đối tượng `Tile NN` trong Hierarchy khi chạy Play Mode. Các chuỗi này cũng có trong [bài kiểm tra level](Assets/_Garden/Editor/GardenChecks.cs).
+
+- **Thắng.** Chọn `08 10 14 09 13 00 15 19 03 12 22 02 11 18 01 16 20 05 17 21 04 23 06 07`. Bàn và khay rỗng sau bộ cuối.
+- **Thua.** Chọn `08 09 15 11 16 12 17`. Khay có bảy loại khác nhau và chuyển sang Result thua.
+- **Match ở ô thứ 7.** Chọn `08 09 15 11 16 10 14`. Ba tile dâu biến mất, khay còn bốn loại và ván tiếp tục.
+- **Tile bị che.** Đầu ván, tile `01` bị khóa. Lấy `09 10 11 12` để mở khóa.
 
 ## Cấu trúc và kiểm thử
 
 - `Assets/Scenes/Main.unity` chứa Canvas và ba màn hình. Các phần tử UI có thể chỉnh trực tiếp trong Unity.
-- `Assets/_Garden/Data/Harvest.asset` lưu bốn hàng của level. `GardenRound` xử lý luật và trạng thái khay. `GardenGame` điều phối input, UI và animation.
+- `Assets/_Garden/Data/Harvest.asset` lưu loại, vị trí và lớp của từng tile. `GardenRound` xử lý luật và trạng thái khay. `GardenGame` điều phối input, UI và animation.
 - `Assets/_Garden/Prefabs/CropTile.prefab` dùng chung cho cả tám loại tile. `Art` và `Audio` chứa asset nguồn tương ứng.
 - Chạy bài kiểm tra tích hợp bằng Unity Editor ở chế độ batch. Bài kiểm tra mở scene đã lưu, dùng raycast UI, chạy thắng và thua, kiểm tra Replay, Settings, VFX và số lần phát từng hiệu ứng âm thanh. Editor trả mã thoát khác 0 nếu một kiểm tra thất bại.
 

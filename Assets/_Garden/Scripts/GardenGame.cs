@@ -81,7 +81,7 @@ namespace VuonMam
             selected.Rect.SetParent(view.EffectsLayer, true);
             selected.EnterTray();
             var startingSize = selected.Rect.sizeDelta;
-            var traySize = new Vector2(57, 60);
+            var traySize = view.Slots[0].sizeDelta - Vector2.one * 2;
             RefreshBoard();
             yield return GardenMotion.Tween(0.075f, t =>
                 selected.Rect.localScale = Vector3.one * Mathf.Lerp(1, 1.12f, GardenMotion.EaseOut(t)));
@@ -154,7 +154,6 @@ namespace VuonMam
             foreach (var entry in tileViews)
                 if (round.IsOnBoard(entry.Key))
                     entry.Value.ShowBlocked(round.IsBlocked(entry.Key));
-            view.Remaining.text = $"{round.Remaining} ô trong vườn";
         }
 
         private void PrepareResult(RoundOutcome outcome)

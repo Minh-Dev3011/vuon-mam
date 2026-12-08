@@ -19,9 +19,11 @@ namespace VuonMam.Editor
         private static readonly Color Leaf = new Color32(45, 86, 54, 255);
         private static readonly Color Soft = new Color32(220, 222, 182, 255);
         private static readonly Color Cream = new Color32(255, 247, 222, 255);
-        private static readonly Color Soil = new Color32(87, 103, 65, 255);
         private static readonly Color Wood = new Color32(145, 89, 55, 255);
         private static readonly Color Ochre = new Color32(229, 184, 111, 255);
+        private static readonly Color RainShade = new Color32(17, 60, 52, 255);
+        private static readonly Color RainGreen = new Color32(59, 117, 85, 255);
+        private static readonly Color RainMint = new Color32(161, 203, 159, 255);
         private static GardenArt art;
         private static Font titleFont;
         private static Font bodyFont;
@@ -104,23 +106,37 @@ namespace VuonMam.Editor
             var root = new GameObject("Crop Tile", typeof(RectTransform), typeof(Image), typeof(Button),
                 typeof(GardenTileView));
             var tile = root.GetComponent<GardenTileView>();
-            tile.Rect.sizeDelta = new Vector2(76, 80);
+            tile.Rect.sizeDelta = Vector2.one * GardenLevel.TileSize;
             tile.Surface = root.GetComponent<Image>();
             Round(tile.Surface, Cream);
+            tile.Surface.pixelsPerUnitMultiplier = 1.65f;
             tile.Button = root.GetComponent<Button>();
             tile.Button.targetGraphic = tile.Surface;
             tile.Button.transition = Selectable.Transition.None;
-            tile.Artwork = Box(root.transform, "Artwork", 0, 1, 62, 62, Color.white);
-            tile.Artwork.rectTransform.anchorMin = Vector2.zero;
-            tile.Artwork.rectTransform.anchorMax = Vector2.one;
-            tile.Artwork.rectTransform.offsetMin = new Vector2(6, 6);
-            tile.Artwork.rectTransform.offsetMax = new Vector2(-6, -5);
-            tile.Artwork.enabled = false;
+            tile.Depth = StretchTileImage(root.transform, "Paper Edge", new Vector2(0, -3), new Vector2(0, -3));
+            tile.Face = StretchTileImage(root.transform, "Paper Face", new Vector2(1, 0), new Vector2(-1, -1));
+            tile.Artwork = Box(root.transform, "Artwork", 0, 0, 62, 62, Color.white);
+            Stretch(tile.Artwork.rectTransform, new Vector2(3, 3), new Vector2(-3, -3));
             tile.Artwork.preserveAspect = true;
-            tile.Placeholder = Label(root.transform, "Placeholder", "A", 0, 0, 70, 74, 35, Dark);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/_Garden/Prefabs/CropTile.prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab.GetComponent<GardenTileView>();
+        }
+
+        private static Image StretchTileImage(Transform parent, string name, Vector2 minimum, Vector2 maximum)
+        {
+            var image = Round(Box(parent, name, 0, 0, 0, 0, Cream));
+            image.pixelsPerUnitMultiplier = 1.65f;
+            Stretch(image.rectTransform, minimum, maximum);
+            return image;
+        }
+
+        private static void Stretch(RectTransform rect, Vector2 minimum, Vector2 maximum)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = minimum;
+            rect.offsetMax = maximum;
         }
 
         private static void BuildHome(GardenView view)
@@ -135,32 +151,38 @@ namespace VuonMam.Editor
 
         private static void BuildGame(GardenView view)
         {
-            Box(view.Game, "Game Background", 0, 0, 540, 960, Paper);
-            var title = Title(view.Game, "Title", "Thu hoạch", -84, 400, 309, 58, 45, Dark);
-            title.alignment = TextAnchor.MiddleLeft;
-            view.Remaining = Label(view.Game, "Remaining", "24 ô trong vườn", -84, 351, 309, 34, 21, Dark);
-            view.Remaining.alignment = TextAnchor.MiddleLeft;
-            view.GameSettings = Control(view.Game, "Settings", "Cài đặt", 178, 385, 121, 53, true);
+            Box(view.Game, "Rain Garden Background", 0, 0, 540, 960, Color.white).sprite = art.RainBackground;
+            view.TileLayer = Rect(view.Game, "Tiles", 0, 61, 504, 470);
+            view.GameSettings = BuildGameSettings(view.Game);
 
-            Round(Box(view.Game, "Garden Bed Shadow", 0, 51, 490, 497, new Color32(201, 163, 108, 255)));
-            view.Board = Round(Box(view.Game, "Garden Bed", 0, 61, 490, 496, Soil)).rectTransform;
-            Round(Box(view.Board, "Bed Edge", 0, 1, 472, 478, new Color32(105, 119, 75, 255)));
-            for (var row = 0; row < 4; row++)
-            {
-                var y = (1.5f - row) * 104 + 8;
-                Round(Box(view.Board, $"Planting Row {row + 1}", 0, y, 432, 87, new Color32(90, 108, 68, 255)));
-                Round(Box(view.Board, $"Soil Ridge {row + 1}", 0, y - 46, 400, 3, Soil));
-            }
-            view.TileLayer = Rect(view.Game, "Tiles", 0, 61, 490, 496);
-            Round(Box(view.Game, "Tray Shadow", 0, -281, 504, 91, new Color32(197, 157, 102, 255)));
-            var tray = Round(Box(view.Game, "Tray", 0, -273, 504, 92, Wood)).rectTransform;
-            Round(Box(tray, "Tray Lip", 0, 32, 469, 3, Ochre));
-            view.Slots = new RectTransform[7];
+            const float trayY = -229;
+            Round(Box(view.Game, "Tray Shadow", 1, trayY - 7, 488, 87, RainShade));
+            Round(Box(view.Game, "Tray Side", 0, trayY - 4, 486, 85, RainGreen));
+            var tray = Round(Box(view.Game, "Seed Tray", 0, trayY, 486, 84, RainMint)).rectTransform;
+            Round(Box(tray, "Tray Well", 0, 0, 468, 72, new Color32(46, 102, 76, 255)));
+            view.Slots = new RectTransform[GardenRound.TrayCapacity];
             for (var i = 0; i < view.Slots.Length; i++)
-                view.Slots[i] = Round(Box(tray, $"Slot {i + 1:00}", (i - 3) * 67, -4, 61, 63,
-                    new Color32(100, 63, 44, 255))).rectTransform;
-            Label(view.Game, "Rule", "Gom 3 ô cùng loại vào khay", 0, -359, 490, 47, 22, Dark);
+            {
+                var slot = Round(Box(tray, $"Slot {i + 1:00}", (i - 3) * 65, 0, 63, 64,
+                    new Color32(217, 218, 180, 255)));
+                slot.pixelsPerUnitMultiplier = 1.65f;
+                view.Slots[i] = slot.rectTransform;
+            }
             view.EffectsLayer = Rect(view.Game, "Effects", 0, 0, 540, 960);
+        }
+
+        private static Button BuildGameSettings(Transform parent)
+        {
+            var ring = Round(Box(parent, "Settings", 218, 384, 52, 52, RainMint));
+            ring.pixelsPerUnitMultiplier = 0.62f;
+            ring.raycastTarget = true;
+            var inset = Round(Box(ring.transform, "Inset", 0, 0, 47, 47, RainShade));
+            inset.pixelsPerUnitMultiplier = 0.62f;
+            Box(ring.transform, "Gear", 0, 0, 31, 31, RainMint).sprite = art.SettingsIcon;
+            var button = ring.gameObject.AddComponent<Button>();
+            button.targetGraphic = ring;
+            ring.gameObject.AddComponent<GardenPressMotion>();
+            return button;
         }
 
         private static void BuildResult(GardenView view)
@@ -328,6 +350,8 @@ namespace VuonMam.Editor
             Check(buttons.All(button => button != null && button.targetGraphic != null &&
                 ((RectTransform)button.transform).sizeDelta.y >= 44), "Missing button or undersized hit target.");
             Check(view.SettingsOverlay.GetComponent<Image>().raycastTarget, "Settings must block clicks behind it.");
+            Check(view.Game.GetComponentsInChildren<Text>(true).Length == 0,
+                "Gameplay must show no title, count or other text.");
             Check(scene.GetRootGameObjects().Any(root => root.GetComponent<InputSystemUIInputModule>() != null),
                 "UI input module missing.");
             Check(EditorBuildSettings.scenes.Any(entry => entry.enabled && entry.path == ScenePath),

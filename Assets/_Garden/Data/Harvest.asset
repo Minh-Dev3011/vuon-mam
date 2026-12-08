@@ -12,8 +12,77 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e889cf2c015f33245b14b63c10242203, type: 3}
   m_Name: Harvest
   m_EditorClassIdentifier: Assembly-CSharp::VuonMam.GardenLevel
-  rows:
-  - BGHCAA
-  - BCDHAB
-  - DEGFCD
-  - EFGHEF
+  cells:
+  - Kind: 1
+    Position: {x: -190, y: 165}
+    Upper: 0
+  - Kind: 3
+    Position: {x: -142, y: 27}
+    Upper: 0
+  - Kind: 5
+    Position: {x: -194, y: -110}
+    Upper: 0
+  - Kind: 2
+    Position: {x: 0, y: 71}
+    Upper: 0
+  - Kind: 6
+    Position: {x: 7, y: -94}
+    Upper: 0
+  - Kind: 4
+    Position: {x: 195, y: 162}
+    Upper: 0
+  - Kind: 7
+    Position: {x: 142, y: 27}
+    Upper: 0
+  - Kind: 7
+    Position: {x: 193, y: -113}
+    Upper: 0
+  - Kind: 0
+    Position: {x: -177, y: 132}
+    Upper: 1
+  - Kind: 1
+    Position: {x: -107, y: 61}
+    Upper: 1
+  - Kind: 0
+    Position: {x: -177, y: 61}
+    Upper: 1
+  - Kind: 3
+    Position: {x: -107, y: -10}
+    Upper: 1
+  - Kind: 5
+    Position: {x: -177, y: -10}
+    Upper: 1
+  - Kind: 1
+    Position: {x: -177, y: -81}
+    Upper: 1
+  - Kind: 0
+    Position: {x: -36, y: 18}
+    Upper: 1
+  - Kind: 2
+    Position: {x: 36, y: 18}
+    Upper: 1
+  - Kind: 4
+    Position: {x: -36, y: -53}
+    Upper: 1
+  - Kind: 6
+    Position: {x: 36, y: -53}
+    Upper: 1
+  - Kind: 3
+    Position: {x: 107, y: 61}
+    Upper: 1
+  - Kind: 2
+    Position: {x: 177, y: 132}
+    Upper: 1
+  - Kind: 4
+    Position: {x: 107, y: -10}
+    Upper: 1
+  - Kind: 6
+    Position: {x: 177, y: 61}
+    Upper: 1
+  - Kind: 5
+    Position: {x: 177, y: -10}
+    Upper: 1
+  - Kind: 7
+    Position: {x: 177, y: -81}
+    Upper: 1
+  rows: []

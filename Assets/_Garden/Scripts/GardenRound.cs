@@ -38,7 +38,15 @@ namespace VuonMam
 
         public bool IsOnBoard(int id) => id >= 0 && id < onBoard.Length && onBoard[id];
 
-        public bool IsBlocked(int id) => IsOnBoard(id) && IsOnBoard(tiles[id].CoverId);
+        public bool IsBlocked(int id)
+        {
+            if (!IsOnBoard(id))
+                return false;
+            foreach (var cover in tiles[id].CoverIds)
+                if (IsOnBoard(cover))
+                    return true;
+            return false;
+        }
 
         public bool TryPick(int id, out GardenMove move)
         {

@@ -10,14 +10,14 @@ namespace VuonMam
     {
         public readonly int Id;
         public readonly TileKind Kind;
-        public readonly int CoverId;
+        public readonly int[] CoverIds;
         public readonly Vector2 Position;
 
-        public GardenTile(int id, TileKind kind, int coverId, Vector2 position)
+        public GardenTile(int id, TileKind kind, int[] coverIds, Vector2 position)
         {
             Id = id;
             Kind = kind;
-            CoverId = coverId;
+            CoverIds = coverIds;
             Position = position;
         }
     }
@@ -25,9 +25,50 @@ namespace VuonMam
     [CreateAssetMenu(menuName = "Vườn Mầm/Garden Level")]
     public sealed class GardenLevel : ScriptableObject
     {
-        [SerializeField] private string[] rows = { "BGHCAA", "BCDHAB", "DEGFCD", "EFGHEF" };
+        public const float TileSize = 70;
+
+        [Serializable]
+        private struct Cell
+        {
+            public TileKind Kind;
+            public Vector2 Position;
+            public bool Upper;
+        }
+
+        [SerializeField] private Cell[] cells = Array.Empty<Cell>();
+        [SerializeField, HideInInspector] private string[] rows = { "BGHCAA", "BCDHAB", "DEGFCD", "EFGHEF" };
 
         public GardenTile[] Layout()
+        {
+            var tiles = cells != null && cells.Length > 0 ? PositionedLayout() : LegacyLayout();
+            if (tiles.GroupBy(tile => tile.Kind).Count(group => group.Count() == 3) != 8)
+                throw new InvalidOperationException("The layout needs exactly three tiles of each kind.");
+            return tiles;
+        }
+
+        private GardenTile[] PositionedLayout()
+        {
+            // Keep lower tiles first so Unity's sibling order matches the coverage rules.
+            var ordered = cells.OrderBy(cell => cell.Upper).ToArray();
+            if (ordered.Length != 24)
+                throw new InvalidOperationException("A garden layout needs 24 tiles.");
+
+            var tiles = new GardenTile[ordered.Length];
+            for (var id = 0; id < ordered.Length; id++)
+            {
+                var cell = ordered[id];
+                var covers = cell.Upper ? Array.Empty<int>() : Enumerable.Range(id + 1, ordered.Length - id - 1)
+                    .Where(index => ordered[index].Upper && Overlaps(cell.Position, ordered[index].Position))
+                    .ToArray();
+                tiles[id] = new GardenTile(id, cell.Kind, covers, cell.Position);
+            }
+            return tiles;
+        }
+
+        private static bool Overlaps(Vector2 first, Vector2 second) =>
+            Mathf.Abs(first.x - second.x) < TileSize && Mathf.Abs(first.y - second.y) < TileSize;
+
+        private GardenTile[] LegacyLayout()
         {
             if (rows == null || rows.Length != 4)
                 throw new InvalidOperationException("A garden bed needs four rows.");
@@ -43,20 +84,18 @@ namespace VuonMam
                 for (var column = 0; column < 4; column++)
                 {
                     var id = row * 4 + column;
-                    tiles[id] = new GardenTile(id, (TileKind)(codes[column] - 'A'), 16 + row * 2 + column / 2,
+                    tiles[id] = new GardenTile(id, (TileKind)(codes[column] - 'A'), new[] { 16 + row * 2 + column / 2 },
                         new Vector2((column - 1.5f) * 88, y));
                 }
 
                 for (var column = 0; column < 2; column++)
                 {
                     var id = 16 + row * 2 + column;
-                    tiles[id] = new GardenTile(id, (TileKind)(codes[column + 4] - 'A'), -1,
+                    tiles[id] = new GardenTile(id, (TileKind)(codes[column + 4] - 'A'), Array.Empty<int>(),
                         new Vector2((column * 2 - 1) * 88, y + 23));
                 }
             }
 
-            if (tiles.GroupBy(tile => tile.Kind).Count(group => group.Count() == 3) != 8)
-                throw new InvalidOperationException("The layout needs exactly three tiles of each kind.");
             return tiles;
         }
     }

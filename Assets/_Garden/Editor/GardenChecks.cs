@@ -6,11 +6,11 @@ namespace VuonMam.Editor
 {
     public static class GardenChecks
     {
-        internal const string WinningRoute =
-            "R1T1 R1T2 R2T1 R2T2 R1L1 R2L1 R3T1 R1L4 R2L2 R3T2 R2L3 R3L1 " +
-            "R4T1 R3L2 R4L1 R4T2 R3L4 R4L2 R1L2 R3L3 R4L3 R1L3 R2L4 R4L4";
-        internal const string LosingRoute = "R1T1 R2T2 R3T1 R3T2 R4T1 R4T2 R1L2";
-        private const string SeventhSlotMatch = "R1T1 R2T2 R3T1 R3T2 R4T1 R1T2 R2T1";
+        internal const int BlockedTile = 1;
+        internal static readonly int[] WinningRoute =
+            { 8, 10, 14, 9, 13, 0, 15, 19, 3, 12, 22, 2, 11, 18, 1, 16, 20, 5, 17, 21, 4, 23, 6, 7 };
+        internal static readonly int[] LosingRoute = { 8, 9, 15, 11, 16, 12, 17 };
+        private static readonly int[] SeventhSlotMatch = { 8, 9, 15, 11, 16, 10, 14 };
 
         public static void BuildAndCheckGameplay()
         {
@@ -18,24 +18,27 @@ namespace VuonMam.Editor
             VerifyGameplay();
         }
 
-        internal static void VerifyGameplay()
+        public static void VerifyGameplay()
         {
             var level = AssetDatabase.LoadAssetAtPath<GardenLevel>(GardenSceneBuilder.LevelPath);
             var layout = level.Layout();
             var round = new GardenRound(layout);
-            var blocked = TileId("R1L2");
-            var cover = TileId("R1T1");
-            GardenSceneBuilder.Check(round.IsBlocked(blocked) && !round.TryPick(blocked, out _) &&
+            var covers = layout[BlockedTile].CoverIds;
+            GardenSceneBuilder.Check(covers.Length == 4 && round.IsBlocked(BlockedTile) &&
+                !round.TryPick(BlockedTile, out _) &&
                 round.Remaining == 24 && round.Tray.Count == 0, "Covered tile must reject input.");
-            GardenSceneBuilder.Check(round.TryPick(cover, out _) && !round.IsBlocked(blocked) &&
-                !round.TryPick(cover, out _), "Cover must expose the lower tile and reject duplicate input.");
+            foreach (var cover in covers.Take(covers.Length - 1))
+                GardenSceneBuilder.Check(round.TryPick(cover, out _) && round.IsBlocked(BlockedTile) &&
+                    !round.TryPick(cover, out _), "A lower tile must wait for every upper tile.");
+            GardenSceneBuilder.Check(round.TryPick(covers.Last(), out _) && !round.IsBlocked(BlockedTile),
+                "Clearing the last cover must expose the lower tile.");
 
             round = Play(layout, WinningRoute, out _);
             GardenSceneBuilder.Check(round.Outcome == RoundOutcome.Won && round.Remaining == 0 &&
                 round.Tray.Count == 0, "Winning route did not clear the board and tray.");
             round = Play(layout, LosingRoute, out _);
             GardenSceneBuilder.Check(round.Outcome == RoundOutcome.Lost && round.Tray.Count == 7 &&
-                !round.TryPick(TileId("R1T2"), out _), "A full unmatched tray must end the round.");
+                !round.TryPick(10, out _), "A full unmatched tray must end the round.");
             round = Play(layout, SeventhSlotMatch, out var lastMove);
             GardenSceneBuilder.Check(lastMove.BeforeMatch.Length == 7 && lastMove.Matched.Length == 3 &&
                 round.Outcome == RoundOutcome.Playing &&
@@ -49,19 +52,12 @@ namespace VuonMam.Editor
             Debug.Log("VUONMAM_GATE_2: win, lose, seventh-slot match, covered and duplicate input, tile prefab.");
         }
 
-        internal static int TileId(string cell)
-        {
-            var row = cell[1] - '1';
-            var column = cell[3] - '1';
-            return cell[2] == 'L' ? row * 4 + column : 16 + row * 2 + column;
-        }
-
-        private static GardenRound Play(GardenTile[] layout, string route, out GardenMove move)
+        private static GardenRound Play(GardenTile[] layout, int[] route, out GardenMove move)
         {
             var round = new GardenRound(layout);
             move = default;
-            foreach (var cell in route.Split(' '))
-                GardenSceneBuilder.Check(round.TryPick(TileId(cell), out move), $"Route rejected tile {cell}.");
+            foreach (var id in route)
+                GardenSceneBuilder.Check(round.TryPick(id, out move), $"Route rejected tile {id}.");
             return round;
         }
     }

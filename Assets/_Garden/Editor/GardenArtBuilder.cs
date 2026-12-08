@@ -21,18 +21,20 @@ namespace VuonMam.Editor
         internal static GardenArt GetOrCreate()
         {
             var current = AssetDatabase.LoadAssetAtPath<GardenArt>(ArtPath);
-            if (current != null && current.Crops.Length == 8 && current.Crops.All(sprite => sprite != null) &&
-                current.Illustration != null && current.RoundedSurface != null)
+            if (current != null && current.Crops != null && current.Crops.Length == 8 &&
+                current.Crops.All(sprite => sprite != null) &&
+                current.Illustration != null && current.RoundedSurface != null && current.RainBackground != null &&
+                current.SettingsIcon != null)
                 return current;
 
-            var illustration = SpriteImporter($"{ArtFolder}/Garden-Illustration.png", SpriteImportMode.Single);
-            illustration.SaveAndReimport();
-            var rounded = BuildRoundedSurface();
-            var crops = SliceCrops();
             var art = current == null ? ScriptableObject.CreateInstance<GardenArt>() : current;
-            art.Illustration = AssetDatabase.LoadAssetAtPath<Sprite>(illustration.assetPath);
-            art.RoundedSurface = rounded;
-            art.Crops = crops;
+            if (art.Illustration == null)
+                art.Illustration = ImportSingle($"{ArtFolder}/Garden-Illustration.png");
+            if (art.RoundedSurface == null)
+                art.RoundedSurface = BuildRoundedSurface();
+            art.RainBackground = ImportSingle($"{ArtFolder}/Rain-Garden.png");
+            art.Crops = SliceCrops($"{ArtFolder}/Rain-Crops.png");
+            art.SettingsIcon = BuildSettingsIcon();
             if (current == null)
                 AssetDatabase.CreateAsset(art, ArtPath);
             else
@@ -46,10 +48,12 @@ namespace VuonMam.Editor
             var art = AssetDatabase.LoadAssetAtPath<GardenArt>(ArtPath);
             var expected = Enum.GetNames(typeof(TileKind));
             GardenSceneBuilder.Check(art.Crops.Select(sprite => sprite.name).SequenceEqual(expected) &&
-                art.Crops.All(sprite => sprite.rect.width > 350 && sprite.rect.height > 350),
+                art.Crops.All(sprite => sprite.rect.width > 350 && sprite.rect.height > 350 &&
+                    AssetDatabase.GetAssetPath(sprite).EndsWith("/Rain-Crops.png", StringComparison.Ordinal)),
                 "Each crop needs its own correctly sliced sprite.");
             GardenSceneBuilder.Check(art.Illustration.rect.width > 1000 &&
-                art.RoundedSurface.border.x > 0, "Illustration or rounded surface was not imported correctly.");
+                art.RoundedSurface.border.x > 0 && art.RainBackground.rect.height > 1500 &&
+                art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");
@@ -59,9 +63,14 @@ namespace VuonMam.Editor
             Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, Vietnamese glyphs.");
         }
 
-        private static Sprite[] SliceCrops()
+        private static Sprite ImportSingle(string path)
         {
-            const string path = ArtFolder + "/Harvest-Crops.png";
+            SpriteImporter(path, SpriteImportMode.Single).SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static Sprite[] SliceCrops(string path)
+        {
             var importer = SpriteImporter(path, SpriteImportMode.Multiple);
             importer.SaveAndReimport();
             importer.GetSourceTextureWidthAndHeight(out var width, out var height);
@@ -96,6 +105,34 @@ namespace VuonMam.Editor
             importer.SaveAndReimport();
             var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(sprite => sprite.name);
             return names.Select(name => sprites[name]).ToArray();
+        }
+
+        private static Sprite BuildSettingsIcon()
+        {
+            const string path = ArtFolder + "/Settings-Gear.png";
+            if (!File.Exists(path))
+            {
+                const int size = 128;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                var pixels = new Color32[size * size];
+                for (var y = 0; y < size; y++)
+                    for (var x = 0; x < size; x++)
+                    {
+                        var point = new Vector2(x - 63.5f, y - 63.5f);
+                        var radius = point.magnitude;
+                        var tooth = Mathf.Cos(Mathf.Atan2(point.y, point.x) * 8);
+                        var rim = Mathf.Lerp(39, 52, Mathf.InverseLerp(0.03f, 0.63f, tooth));
+                        var alpha = Mathf.Min(Mathf.Clamp01(rim + 0.5f - radius),
+                            Mathf.Clamp01(radius - 17.5f));
+                        pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255));
+                    }
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+            return ImportSingle(path);
         }
 
         private static Sprite BuildRoundedSurface()

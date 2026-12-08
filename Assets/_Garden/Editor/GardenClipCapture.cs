@@ -33,11 +33,8 @@ namespace VuonMam.Editor
             actions.Enqueue(() => view.HomeSettings);
             actions.Enqueue(() => view.CloseSettings);
             actions.Enqueue(() => view.Play);
-            foreach (var cell in GardenChecks.WinningRoute.Split(' '))
-            {
-                var id = GardenChecks.TileId(cell);
+            foreach (var id in GardenChecks.WinningRoute)
                 actions.Enqueue(() => GardenPlayCheck.FindTile(view, id).Button);
-            }
 
             var pointer = new GameObject("Recording Tap", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             pointer.transform.SetParent(view.Frame, false);

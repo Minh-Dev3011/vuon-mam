@@ -8,8 +8,9 @@ namespace VuonMam
     {
         public Button Button;
         public Image Surface;
+        public Image Face;
+        public Image Depth;
         public Image Artwork;
-        public Text Placeholder;
 
         public RectTransform Rect => (RectTransform)transform;
 
@@ -17,16 +18,16 @@ namespace VuonMam
         {
             gameObject.name = $"Tile {tile.Id:00} {tile.Kind}";
             Artwork.sprite = sprite;
-            Artwork.enabled = true;
-            Placeholder.enabled = false;
             Button.onClick.AddListener(() => select(tile.Id));
         }
 
         public void ShowBlocked(bool blocked)
         {
             Button.interactable = !blocked;
-            Surface.color = blocked ? new Color(0.48f, 0.55f, 0.45f) : new Color(1f, 0.96f, 0.83f);
-            Artwork.color = blocked ? new Color(0.59f, 0.62f, 0.55f) : Color.white;
+            Surface.color = blocked ? new Color32(82, 86, 57, 255) : new Color32(160, 139, 91, 255);
+            Face.color = blocked ? new Color32(167, 169, 115, 255) : new Color32(255, 239, 203, 255);
+            Depth.color = blocked ? new Color32(87, 96, 58, 255) : new Color32(186, 166, 119, 255);
+            Artwork.color = blocked ? new Color32(165, 169, 140, 255) : Color.white;
         }
 
         public void EnterTray()

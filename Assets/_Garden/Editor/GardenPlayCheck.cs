@@ -137,25 +137,25 @@ namespace VuonMam.Editor
 
                 Click(view.GameSettings);
                 do { yield return null; } while (game.IsBusy);
-                var exposedTile = FindTile(view, GardenChecks.TileId("R1T1"));
+                var exposedTile = FindTile(view, GardenChecks.WinningRoute[0]);
                 GardenSceneBuilder.Check(view.SettingsOverlay.gameObject.activeSelf &&
                     !exposedTile.Button.IsInteractable(), "Game settings must block board input.");
                 Click(view.CloseSettings);
                 do { yield return null; } while (game.IsBusy);
-                var blocked = FindTile(view, GardenChecks.TileId("R1L2"));
+                var blocked = FindTile(view, GardenChecks.BlockedTile);
                 GardenSceneBuilder.Check(!blocked.Button.IsInteractable(), "Covered tile is clickable.");
 
                 var sawMatchEffect = false;
                 var firstPick = true;
-                foreach (var cell in GardenChecks.WinningRoute.Split(' '))
+                foreach (var id in GardenChecks.WinningRoute)
                 {
-                    var tile = FindTile(view, GardenChecks.TileId(cell));
+                    var tile = FindTile(view, id);
                     Click(tile.Button);
                     GardenSceneBuilder.Check(game.IsBusy && tile.Rect.parent == view.EffectsLayer,
                         "Picked tile must enter the animation layer before landing.");
                     if (firstPick)
                     {
-                        var competing = FindTile(view, GardenChecks.TileId("R1T2"));
+                        var competing = FindTile(view, GardenChecks.WinningRoute[1]);
                         competing.Button.onClick.Invoke();
                         view.GameSettings.onClick.Invoke();
                         GardenSceneBuilder.Check(competing.Rect.parent == view.TileLayer &&
@@ -183,9 +183,9 @@ namespace VuonMam.Editor
                 GardenSceneBuilder.Check(view.Game.gameObject.activeSelf && view.TileLayer.childCount == 24 &&
                     view.EffectsLayer.childCount == 0, "Replay must reset the board and tray.");
 
-                foreach (var cell in GardenChecks.LosingRoute.Split(' '))
+                foreach (var id in GardenChecks.LosingRoute)
                 {
-                    Click(FindTile(view, GardenChecks.TileId(cell)).Button);
+                    Click(FindTile(view, id).Button);
                     do { yield return null; } while (game.IsBusy);
                 }
                 GardenSceneBuilder.Check(view.Result.gameObject.activeSelf && view.ResultTitle.text == "Khay đầy rồi!",
@@ -194,9 +194,9 @@ namespace VuonMam.Editor
                 do { yield return null; } while (game.IsBusy);
                 GardenSceneBuilder.Check(view.TileLayer.childCount == 24 && view.EffectsLayer.childCount == 0,
                     "Replaying after defeat must reset the board and tray again.");
-                foreach (var cell in GardenChecks.LosingRoute.Split(' '))
+                foreach (var id in GardenChecks.LosingRoute)
                 {
-                    Click(FindTile(view, GardenChecks.TileId(cell)).Button);
+                    Click(FindTile(view, id).Button);
                     do { yield return null; } while (game.IsBusy);
                 }
                 Click(view.ReturnHome);

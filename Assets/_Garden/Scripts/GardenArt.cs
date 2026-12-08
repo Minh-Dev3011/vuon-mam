@@ -6,6 +6,8 @@ namespace VuonMam
     public sealed class GardenArt : ScriptableObject
     {
         public Sprite[] Crops;
+        public Sprite RainBackground;
+        public Sprite SettingsIcon;
         public Sprite Illustration;
         public Sprite RoundedSurface;
 
