@@ -1,0 +1,264 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace VuonMam.Editor
+{
+    [InitializeOnLoad]
+    public static class GardenPlayCheck
+    {
+        private const string Pending = "VuonMam.PlayCheck";
+        private const string Recording = "VuonMam.Recording";
+        private static IEnumerator routine;
+
+        static GardenPlayCheck()
+        {
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        public static void Run()
+        {
+            GardenChecks.BuildAndCheckGameplay();
+            GardenArtBuilder.Verify();
+            SessionState.SetBool(Pending, true);
+            EditorApplication.delayCall += EditorApplication.EnterPlaymode;
+        }
+
+        public static void RunExisting()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            GardenSceneBuilder.VerifyWireframe();
+            GardenChecks.VerifyGameplay();
+            GardenArtBuilder.Verify();
+            SessionState.SetBool(Pending, true);
+            EditorApplication.delayCall += EditorApplication.EnterPlaymode;
+        }
+
+        public static void Record()
+        {
+            SessionState.SetBool(Recording, true);
+            RunExisting();
+        }
+
+        private static void OnPlayModeChanged(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Pending, false))
+                return;
+            routine = SessionState.GetBool(Recording, false) ? GardenClipCapture.Record() : Verify();
+            EditorApplication.update += Tick;
+        }
+
+        private static void Tick()
+        {
+            try
+            {
+                if (routine.MoveNext())
+                    return;
+                Finish(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Finish(1);
+            }
+        }
+
+        private static void Finish(int exitCode)
+        {
+            EditorApplication.update -= Tick;
+            SessionState.EraseBool(Pending);
+            SessionState.EraseBool(Recording);
+            (routine as IDisposable)?.Dispose();
+            EditorApplication.Exit(exitCode);
+        }
+
+        private static IEnumerator Verify()
+        {
+            yield return null;
+            var view = UnityEngine.Object.FindFirstObjectByType<GardenView>();
+            var audio = view.GetComponent<GardenAudio>();
+            var game = view.GetComponent<GardenGame>();
+            var previousSound = PlayerPrefs.GetInt(GardenAudio.SoundPreference, -1);
+            var previousMusic = PlayerPrefs.GetInt(GardenAudio.MusicPreference, -1);
+            var played = new List<GardenCue>();
+            audio.CuePlayed += played.Add;
+            try
+            {
+                GardenSceneBuilder.Check(audio.MusicSource.clip != null && audio.MusicSource.loop &&
+                    Enum.GetValues(typeof(GardenCue)).Cast<GardenCue>().All(cue =>
+                        audio.Clip(cue) != null && audio.Clip(cue).length > 0.1f),
+                    "Music or an event sound is missing.");
+                audio.SetSound(true);
+                audio.SetMusic(true);
+                GardenScreenCapture.SavePreview(view, "Home");
+                var buttonPointer = PointerAt(view.Play);
+                ExecuteEvents.Execute(view.Play.gameObject, buttonPointer, ExecuteEvents.pointerDownHandler);
+                var pressDeadline = Time.unscaledTime + 0.17f;
+                while (view.Play.transform.localScale.x >= 0.985f && Time.unscaledTime < pressDeadline)
+                    yield return null;
+                GardenSceneBuilder.Check(view.Play.transform.localScale.x < 0.985f, "Button did not animate on press.");
+                ExecuteEvents.Execute(view.Play.gameObject, buttonPointer, ExecuteEvents.pointerUpHandler);
+                Click(view.HomeSettings);
+                yield return null;
+                GardenSceneBuilder.Check(game.IsBusy && view.SettingsPanel.localScale.x < 1,
+                    "Opening settings should animate before controls unlock.");
+                while (game.IsBusy) yield return null;
+                GardenSceneBuilder.Check(view.SettingsOverlay.gameObject.activeSelf && !view.Play.IsInteractable(),
+                    "Home settings must block Home input.");
+                GardenScreenCapture.SavePreview(view, "Settings");
+
+                var soundEnabled = audio.SoundEnabled;
+                var musicEnabled = audio.MusicEnabled;
+                Click(view.Sound);
+                Click(view.Music);
+                GardenSceneBuilder.Check(audio.SoundEnabled != soundEnabled && audio.MusicEnabled != musicEnabled &&
+                    audio.SoundSource.mute == !audio.SoundEnabled && audio.MusicSource.mute == !audio.MusicEnabled,
+                    "Settings must update preferences and mute channels independently.");
+                var numberMuted = played.Count;
+                audio.Play(GardenCue.Match);
+                GardenSceneBuilder.Check(played.Count == numberMuted, "Muted effects still emit a cue.");
+                Click(view.Sound);
+                Click(view.Music);
+                Click(view.CloseSettings);
+                do { yield return null; } while (game.IsBusy);
+                Click(view.Play);
+                GardenSceneBuilder.Check(view.Transition.gameObject.activeSelf && game.IsBusy,
+                    "Starting a round should animate the screen transition.");
+                do { yield return null; } while (game.IsBusy);
+                GardenSceneBuilder.Check(view.Game.gameObject.activeSelf && view.TileLayer.childCount == 24,
+                    "Play must open Game with a fresh board.");
+                GardenScreenCapture.SavePreview(view, "Game");
+
+                Click(view.GameSettings);
+                do { yield return null; } while (game.IsBusy);
+                var exposedTile = FindTile(view, GardenChecks.TileId("R1T1"));
+                GardenSceneBuilder.Check(view.SettingsOverlay.gameObject.activeSelf &&
+                    !exposedTile.Button.IsInteractable(), "Game settings must block board input.");
+                Click(view.CloseSettings);
+                do { yield return null; } while (game.IsBusy);
+                var blocked = FindTile(view, GardenChecks.TileId("R1L2"));
+                GardenSceneBuilder.Check(!blocked.Button.IsInteractable(), "Covered tile is clickable.");
+
+                var sawMatchEffect = false;
+                var firstPick = true;
+                foreach (var cell in GardenChecks.WinningRoute.Split(' '))
+                {
+                    var tile = FindTile(view, GardenChecks.TileId(cell));
+                    Click(tile.Button);
+                    GardenSceneBuilder.Check(game.IsBusy && tile.Rect.parent == view.EffectsLayer,
+                        "Picked tile must enter the animation layer before landing.");
+                    if (firstPick)
+                    {
+                        var competing = FindTile(view, GardenChecks.TileId("R1T2"));
+                        competing.Button.onClick.Invoke();
+                        view.GameSettings.onClick.Invoke();
+                        GardenSceneBuilder.Check(competing.Rect.parent == view.TileLayer &&
+                            !view.SettingsOverlay.gameObject.activeSelf, "Input bypassed the in-flight lock.");
+                        firstPick = false;
+                    }
+                    while (game.IsBusy)
+                    {
+                        if (!sawMatchEffect && view.EffectsLayer.Find("Harvest Burst") != null)
+                        {
+                            sawMatchEffect = true;
+                            GardenScreenCapture.SavePreview(view, "Match");
+                        }
+                        yield return null;
+                    }
+                    yield return null;
+                }
+                GardenSceneBuilder.Check(sawMatchEffect && !view.Transition.gameObject.activeSelf,
+                    "Match needs VFX and must clear the transition after the final move.");
+                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf && view.ResultTitle.text == "Vườn đã sạch!",
+                    "Winning sequence must show the shared Result screen.");
+                GardenScreenCapture.SavePreview(view, "Result");
+                Click(view.Replay);
+                do { yield return null; } while (game.IsBusy);
+                GardenSceneBuilder.Check(view.Game.gameObject.activeSelf && view.TileLayer.childCount == 24 &&
+                    view.EffectsLayer.childCount == 0, "Replay must reset the board and tray.");
+
+                foreach (var cell in GardenChecks.LosingRoute.Split(' '))
+                {
+                    Click(FindTile(view, GardenChecks.TileId(cell)).Button);
+                    do { yield return null; } while (game.IsBusy);
+                }
+                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf && view.ResultTitle.text == "Khay đầy rồi!",
+                    "Losing sequence must show the matching Result state.");
+                Click(view.Replay);
+                do { yield return null; } while (game.IsBusy);
+                GardenSceneBuilder.Check(view.TileLayer.childCount == 24 && view.EffectsLayer.childCount == 0,
+                    "Replaying after defeat must reset the board and tray again.");
+                foreach (var cell in GardenChecks.LosingRoute.Split(' '))
+                {
+                    Click(FindTile(view, GardenChecks.TileId(cell)).Button);
+                    do { yield return null; } while (game.IsBusy);
+                }
+                Click(view.ReturnHome);
+                do { yield return null; } while (game.IsBusy);
+                GardenSceneBuilder.Check(view.Home.gameObject.activeSelf && view.EffectsLayer.childCount == 0,
+                    "Home must clean up the previous round.");
+                Debug.Log("VUONMAM_GATE_3: Play Mode; Settings, channel toggles, win, replay, lose, and Home.");
+                Debug.Log("VUONMAM_GATE_5: button press, popup and screen motion, tile flight, match particles, end transition.");
+                GardenSceneBuilder.Check(Enum.GetValues(typeof(GardenCue)).Cast<GardenCue>().All(played.Contains) &&
+                    played.Count(cue => cue == GardenCue.Pick) == 38 &&
+                    played.Count(cue => cue == GardenCue.Match) == 8 &&
+                    played.Count(cue => cue == GardenCue.Win) == 1 &&
+                    played.Count(cue => cue == GardenCue.Lose) == 2,
+                    "Audio event counts did not follow accepted moves and outcomes.");
+                Debug.Log("VUONMAM_GATE_6: seven audio cues, mute behavior, rapid input lock, two replays.");
+            }
+            finally
+            {
+                Restore(GardenAudio.SoundPreference, previousSound);
+                Restore(GardenAudio.MusicPreference, previousMusic);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private static void Restore(string key, int value)
+        {
+            if (value == -1)
+                PlayerPrefs.DeleteKey(key);
+            else
+                PlayerPrefs.SetInt(key, value);
+        }
+
+        internal static void Click(Button button)
+        {
+            GardenSceneBuilder.Check(button.IsInteractable(), $"Cannot click {button.name}.");
+            var system = EventSystem.current;
+            var pointer = PointerAt(button);
+            var hits = new List<RaycastResult>();
+            system.RaycastAll(pointer, hits);
+            GardenSceneBuilder.Check(hits.Count > 0 &&
+                ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) == button.gameObject,
+                $"Raycast at {button.name} hit {(hits.Count > 0 ? hits[0].gameObject.name : "nothing")}.");
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+        }
+
+        private static PointerEventData PointerAt(Button button)
+        {
+            Canvas.ForceUpdateCanvases();
+            return new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position),
+                button = PointerEventData.InputButton.Left
+            };
+        }
+
+        internal static GardenTileView FindTile(GardenView view, int id)
+        {
+            var prefix = $"Tile {id:00} ";
+            foreach (Transform child in view.TileLayer)
+                if (child.name.StartsWith(prefix, StringComparison.Ordinal))
+                    return child.GetComponent<GardenTileView>();
+            throw new InvalidOperationException($"Tile {id} was not found on the board.");
+        }
+    }
+}

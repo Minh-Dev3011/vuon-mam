@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbf899e1b3dae944ad8be53e1f816b3, type: 3}
+  m_Name: GardenArt
+  m_EditorClassIdentifier: Assembly-CSharp::VuonMam.GardenArt
+  Crops:
+  - {fileID: 771784091, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: 1733583414, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: -2126009194, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: 1451348229, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: 1278806893, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: -550275357, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: -1537084372, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  - {fileID: 973388081, guid: 92e0b7cec277a374f84ef29ca6b13147, type: 3}
+  Illustration: {fileID: 21300000, guid: 993c3827e2704fd4db664c4a2d873898, type: 3}
+  RoundedSurface: {fileID: 21300000, guid: c92c909a7cfdcfb48aa20590dd5bcd62, type: 3}

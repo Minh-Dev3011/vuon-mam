@@ -1,0 +1,14 @@
+using UnityEngine;
+
+namespace VuonMam
+{
+    [CreateAssetMenu(menuName = "Vườn Mầm/Garden Art")]
+    public sealed class GardenArt : ScriptableObject
+    {
+        public Sprite[] Crops;
+        public Sprite Illustration;
+        public Sprite RoundedSurface;
+
+        public Sprite Crop(TileKind kind) => Crops[(int)kind];
+    }
+}

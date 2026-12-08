@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+
+namespace VuonMam
+{
+    public enum RoundOutcome { Playing, Won, Lost }
+
+    public readonly struct GardenMove
+    {
+        public readonly int[] BeforeMatch;
+        public readonly int[] Matched;
+
+        public GardenMove(int[] beforeMatch, int[] matched)
+        {
+            BeforeMatch = beforeMatch;
+            Matched = matched;
+        }
+    }
+
+    public sealed class GardenRound
+    {
+        public const int TrayCapacity = 7;
+        private readonly GardenTile[] tiles;
+        private readonly bool[] onBoard;
+        private readonly List<int> tray = new(TrayCapacity);
+
+        public IReadOnlyList<int> Tray => tray;
+        public int Remaining { get; private set; }
+        public RoundOutcome Outcome { get; private set; }
+
+        public GardenRound(GardenTile[] layout)
+        {
+            tiles = layout;
+            onBoard = new bool[tiles.Length];
+            Array.Fill(onBoard, true);
+            Remaining = tiles.Length;
+        }
+
+        public bool IsOnBoard(int id) => id >= 0 && id < onBoard.Length && onBoard[id];
+
+        public bool IsBlocked(int id) => IsOnBoard(id) && IsOnBoard(tiles[id].CoverId);
+
+        public bool TryPick(int id, out GardenMove move)
+        {
+            move = default;
+            if (Outcome != RoundOutcome.Playing || !IsOnBoard(id) || IsBlocked(id))
+                return false;
+
+            var kind = tiles[id].Kind;
+            var lastMatch = tray.FindLastIndex(candidate => tiles[candidate].Kind == kind);
+            var position = lastMatch < 0 ? tray.Count : lastMatch + 1;
+            tray.Insert(position, id);
+            onBoard[id] = false;
+            Remaining--;
+
+            var beforeMatch = tray.ToArray();
+            var matched = Array.Empty<int>();
+            if (position >= 2 && tiles[tray[position - 2]].Kind == kind &&
+                tiles[tray[position - 1]].Kind == kind)
+            {
+                matched = tray.GetRange(position - 2, 3).ToArray();
+                tray.RemoveRange(position - 2, 3);
+            }
+
+            move = new GardenMove(beforeMatch, matched);
+            if (Remaining == 0 && tray.Count == 0)
+                Outcome = RoundOutcome.Won;
+            else if (tray.Count == TrayCapacity)
+                Outcome = RoundOutcome.Lost;
+            return true;
+        }
+    }
+}
