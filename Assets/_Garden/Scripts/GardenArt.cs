@@ -7,6 +7,8 @@ namespace VuonMam
     {
         public Sprite[] Crops;
         public Sprite RainBackground;
+        public Sprite HomeBackground;
+        public Sprite HomeWordmark;
         public Sprite SettingsIcon;
         public Sprite Illustration;
         public Sprite RoundedSurface;

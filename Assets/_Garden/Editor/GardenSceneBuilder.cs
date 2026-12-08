@@ -31,10 +31,7 @@ namespace VuonMam.Editor
         [MenuItem("Vườn Mầm/Rebuild Main Scene")]
         public static void Build()
         {
-            EnsureFolder("Data");
-            art = GardenArtBuilder.GetOrCreate();
-            titleFont = AssetDatabase.LoadAssetAtPath<Font>($"{GardenArtBuilder.ArtFolder}/Fonts/Fraunces.ttf");
-            bodyFont = AssetDatabase.LoadAssetAtPath<Font>($"{GardenArtBuilder.ArtFolder}/Fonts/BeVietnamPro-Medium.ttf");
+            LoadArt();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             camera.tag = "MainCamera";
@@ -76,6 +73,28 @@ namespace VuonMam.Editor
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Main scene could not be saved.");
             VerifyWireframe();
+        }
+
+        public static void RebuildHome()
+        {
+            LoadArt();
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            var view = GetView(scene);
+            Check(view != null, "Main is missing its GardenView.");
+            for (var index = view.Home.childCount - 1; index >= 0; index--)
+                UnityEngine.Object.DestroyImmediate(view.Home.GetChild(index).gameObject);
+            BuildHome(view);
+            VerifyWireframe();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("Main could not be saved after rebuilding Home.");
+        }
+
+        private static void LoadArt()
+        {
+            EnsureFolder("Data");
+            art = GardenArtBuilder.GetOrCreate();
+            titleFont = AssetDatabase.LoadAssetAtPath<Font>($"{GardenArtBuilder.ArtFolder}/Fonts/Fraunces.ttf");
+            bodyFont = AssetDatabase.LoadAssetAtPath<Font>($"{GardenArtBuilder.ArtFolder}/Fonts/BeVietnamPro-Medium.ttf");
         }
 
         private static void InstallGameplay(GardenView view)
@@ -141,19 +160,31 @@ namespace VuonMam.Editor
 
         private static void BuildHome(GardenView view)
         {
-            Box(view.Home, "Home Background", 0, 0, 540, 960, Paper);
-            Title(view.Home, "Title", "Vườn Mầm", 0, 342, 490, 102, 76, Dark);
-            Label(view.Home, "Premise", "Gom ba, thu hoạch cả vườn", 0, 272, 476, 45, 23, Dark);
-            ArtCard(view.Home, "Hero Art", 29, 486, 365, art.Illustration);
-            view.Play = Control(view.Home, "Play", "Bắt đầu", 0, -247, 309, 72);
-            view.HomeSettings = Control(view.Home, "Settings", "Cài đặt", 0, -340, 220, 56, true);
+            Box(view.Home, "Rain Home Background", 0, 0, 540, 960, Color.white).sprite = art.HomeBackground;
+            var wordmark = Box(view.Home, "Vườn Mầm Wordmark", 0, 266, 416, 208, Color.white);
+            wordmark.sprite = art.HomeWordmark;
+            wordmark.preserveAspect = true;
+
+            var play = Round(Box(view.Home, "Play", 0, -357, 410, 96, RainShade));
+            play.pixelsPerUnitMultiplier = 0.72f;
+            play.raycastTarget = true;
+            var depth = Round(Box(play.transform, "Paper Edge", 0, -1, 402, 88, RainGreen));
+            depth.pixelsPerUnitMultiplier = 0.75f;
+            var face = Round(Box(play.transform, "Paper Face", 0, 4, 402, 83,
+                new Color32(200, 222, 167, 255)));
+            face.pixelsPerUnitMultiplier = 0.75f;
+            Title(face.transform, "Label", "Bắt đầu", 0, 1, 368, 69, 45, RainShade);
+            view.Play = play.gameObject.AddComponent<Button>();
+            view.Play.targetGraphic = face;
+            play.gameObject.AddComponent<GardenPressMotion>();
+            view.HomeSettings = BuildSettingsButton(view.Home);
         }
 
         private static void BuildGame(GardenView view)
         {
             Box(view.Game, "Rain Garden Background", 0, 0, 540, 960, Color.white).sprite = art.RainBackground;
             view.TileLayer = Rect(view.Game, "Tiles", 0, 61, 504, 470);
-            view.GameSettings = BuildGameSettings(view.Game);
+            view.GameSettings = BuildSettingsButton(view.Game);
 
             const float trayY = -229;
             Round(Box(view.Game, "Tray Shadow", 1, trayY - 7, 488, 87, RainShade));
@@ -171,7 +202,7 @@ namespace VuonMam.Editor
             view.EffectsLayer = Rect(view.Game, "Effects", 0, 0, 540, 960);
         }
 
-        private static Button BuildGameSettings(Transform parent)
+        private static Button BuildSettingsButton(Transform parent)
         {
             var ring = Round(Box(parent, "Settings", 218, 384, 52, 52, RainMint));
             ring.pixelsPerUnitMultiplier = 0.62f;
@@ -333,9 +364,7 @@ namespace VuonMam.Editor
         public static void VerifyWireframe()
         {
             var scene = SceneManager.GetActiveScene();
-            var view = scene.GetRootGameObjects()
-                .Select(root => root.GetComponent<GardenView>())
-                .FirstOrDefault(candidate => candidate != null);
+            var view = GetView(scene);
             Check(view != null && view.Frame.sizeDelta == new Vector2(540, 960), "Missing portrait frame.");
             Check(view.Home.gameObject.activeSelf && !view.Game.gameObject.activeSelf &&
                   !view.Result.gameObject.activeSelf && !view.SettingsOverlay.gameObject.activeSelf,
@@ -352,12 +381,22 @@ namespace VuonMam.Editor
             Check(view.SettingsOverlay.GetComponent<Image>().raycastTarget, "Settings must block clicks behind it.");
             Check(view.Game.GetComponentsInChildren<Text>(true).Length == 0,
                 "Gameplay must show no title, count or other text.");
+            var homeArt = AssetDatabase.LoadAssetAtPath<GardenArt>(GardenArtBuilder.ArtPath);
+            Check(homeArt.HomeWordmark != null &&
+                view.Home.GetComponentsInChildren<Text>(true).Select(label => label.text)
+                    .SequenceEqual(new[] { "Bắt đầu" }) &&
+                view.Home.GetComponentsInChildren<Image>(true).Any(image => image.sprite == homeArt.HomeWordmark),
+                "The Home scene needs the wordmark and a single labeled action.");
             Check(scene.GetRootGameObjects().Any(root => root.GetComponent<InputSystemUIInputModule>() != null),
                 "UI input module missing.");
             Check(EditorBuildSettings.scenes.Any(entry => entry.enabled && entry.path == ScenePath),
                 "Main is missing from the build settings.");
             Debug.Log("VUONMAM_GATE_1: portrait wireframe, 7 slots, 8 controls, modal blocker, scene registration.");
         }
+
+        private static GardenView GetView(Scene scene) => scene.GetRootGameObjects()
+            .Select(root => root.GetComponent<GardenView>())
+            .FirstOrDefault(candidate => candidate != null);
 
         internal static void Check(bool condition, string message)
         {

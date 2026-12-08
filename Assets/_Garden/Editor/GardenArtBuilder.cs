@@ -24,7 +24,7 @@ namespace VuonMam.Editor
             if (current != null && current.Crops != null && current.Crops.Length == 8 &&
                 current.Crops.All(sprite => sprite != null) &&
                 current.Illustration != null && current.RoundedSurface != null && current.RainBackground != null &&
-                current.SettingsIcon != null)
+                current.SettingsIcon != null && current.HomeBackground != null && current.HomeWordmark != null)
                 return current;
 
             var art = current == null ? ScriptableObject.CreateInstance<GardenArt>() : current;
@@ -32,9 +32,16 @@ namespace VuonMam.Editor
                 art.Illustration = ImportSingle($"{ArtFolder}/Garden-Illustration.png");
             if (art.RoundedSurface == null)
                 art.RoundedSurface = BuildRoundedSurface();
-            art.RainBackground = ImportSingle($"{ArtFolder}/Rain-Garden.png");
-            art.Crops = SliceCrops($"{ArtFolder}/Rain-Crops.png");
-            art.SettingsIcon = BuildSettingsIcon();
+            if (art.RainBackground == null)
+                art.RainBackground = ImportSingle($"{ArtFolder}/Rain-Garden.png");
+            if (art.Crops == null || art.Crops.Length != 8 || art.Crops.Any(sprite => sprite == null))
+                art.Crops = SliceCrops($"{ArtFolder}/Rain-Crops.png");
+            if (art.SettingsIcon == null)
+                art.SettingsIcon = BuildSettingsIcon();
+            if (art.HomeBackground == null)
+                art.HomeBackground = ImportSingle($"{ArtFolder}/Rain-Home.png");
+            if (art.HomeWordmark == null)
+                art.HomeWordmark = ImportSingle($"{ArtFolder}/Rain-Wordmark.png");
             if (current == null)
                 AssetDatabase.CreateAsset(art, ArtPath);
             else
@@ -54,6 +61,9 @@ namespace VuonMam.Editor
             GardenSceneBuilder.Check(art.Illustration.rect.width > 1000 &&
                 art.RoundedSurface.border.x > 0 && art.RainBackground.rect.height > 1500 &&
                 art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
+            GardenSceneBuilder.Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
+                art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000,
+                "Home needs a portrait background and a separate wordmark.");
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");

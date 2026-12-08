@@ -7,6 +7,8 @@ Minh họa và bộ sprite được tạo bằng ImageGen tích hợp. Ảnh ngu
 - [Rain-Garden.png](../Assets/_Garden/Art/Rain-Garden.png) là nền 9:16 riêng cho màn Game. Prompt yêu cầu nền giấy cắt xanh teal, lá và hoa ở góc trên, lá đọng nước và vũng nước ở góc dưới, với vùng giữa ít chi tiết để đặt bàn tile. Ảnh không chứa giao diện, tile, khay hay chữ.
 - [Rain-Crops.png](../Assets/_Garden/Art/Rain-Crops.png) là atlas gameplay hiện tại. Prompt yêu cầu tám hình rau củ kiểu in trên gói hạt giống, nền alpha, lưới 4 × 2 với thứ tự dâu, cà rốt, nấm, nho, việt quất, bắp, súp lơ, bí đỏ. Mỗi icon cần có hình dáng dễ phân biệt khi thu nhỏ, ít nét khắc và bề mặt lì.
 - Nút bánh răng, mặt giấy của tile và khay là các lớp UI riêng được dựng trong Unity.
+- [Rain-Home.png](../Assets/_Garden/Art/Rain-Home.png) là nền Home tạo bằng ImageGen. Prompt giữ giỏ rau củ trên phiến đá, lá đọng mưa và hoa màu san hô trong mockup, rồi làm sạch vùng dành cho logo và nút để Unity đặt UI lên trên.
+- [Rain-Wordmark.png](../Assets/_Garden/Art/Rain-Wordmark.png) là logo chữ tách bằng ImageGen. Prompt giữ dòng “Vườn” và “Mầm” màu kem, với lá mầm nhỏ bên phải, trên nền alpha. Nút Bắt đầu và bánh răng Cài đặt là các điều khiển Unity riêng.
 
 ## Prompt tạo minh họa
 

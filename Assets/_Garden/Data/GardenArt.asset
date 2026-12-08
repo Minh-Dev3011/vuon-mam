@@ -22,6 +22,8 @@ MonoBehaviour:
   - {fileID: -1610398738, guid: c803770a307558540a233c58a5b02fe5, type: 3}
   - {fileID: 1634999499, guid: c803770a307558540a233c58a5b02fe5, type: 3}
   RainBackground: {fileID: 21300000, guid: 58cdc9bdf4c51bc4aad11d64f65a10e1, type: 3}
+  HomeBackground: {fileID: 21300000, guid: 07fdbdca6c1437f4d91b937ae28c4ffb, type: 3}
+  HomeWordmark: {fileID: 21300000, guid: 6ea550b27c3a6c848aa08f084e694961, type: 3}
   SettingsIcon: {fileID: 21300000, guid: 0af9a840488be8e418073a8bb3d6d4c6, type: 3}
   Illustration: {fileID: 21300000, guid: 993c3827e2704fd4db664c4a2d873898, type: 3}
   RoundedSurface: {fileID: 21300000, guid: c92c909a7cfdcfb48aa20590dd5bcd62, type: 3}

@@ -19,7 +19,7 @@ Demo dùng chuột và cảm ứng qua Unity Input System. Scene đã có đầy
 | Result | Dùng chung cho thắng và thua. Hiển thị tiêu đề tương ứng, **Replay** tạo ván mới và **Home** về màn hình chính. |
 | Settings | Popup dùng từ Home và Game, có bật/tắt **Sound**, **Music** và nút **Đóng**. |
 
-**Hướng hình ảnh.** Màn Game dùng chủ đề Vườn sau mưa với nền xanh teal, tile giấy màu ngà và khay xanh bạc hà. Màn chơi chỉ hiện bàn tile, khay và nút bánh răng. Khi match, hạt màu văng từ khay lúc bộ ba thu nhỏ. Minh họa, sprite, font và giấy phép được ghi trong [tài liệu hình ảnh](Docs/Art.md). Nhạc nền và bảy hiệu ứng âm thanh được tổng hợp riêng cho demo.
+**Hướng hình ảnh.** Home và Game cùng dùng chủ đề Vườn sau mưa. Home có logo chữ, giỏ thu hoạch trên nền minh họa toàn màn hình, nút Bắt đầu và bánh răng Cài đặt. Trong Game, tile giấy màu ngà nổi trên nền xanh teal, bên dưới là khay xanh bạc hà. Khi match, hạt màu văng từ khay lúc bộ ba thu nhỏ. Minh họa, sprite, font và giấy phép được ghi trong [tài liệu hình ảnh](Docs/Art.md). Nhạc nền và bảy hiệu ứng âm thanh được tổng hợp riêng cho demo.
 
 **Luật xử lý.** Tile hợp lệ bay vào khay và xếp cạnh tile cùng loại. Đủ ba thì xóa bộ ba và dồn khay. Xử lý match trước khi kiểm tra khay đầy. Thắng khi bàn đã sạch và khay đã xử lý xong bộ cuối. Thua khi khay còn đủ bảy tile sau khi kiểm tra match.
 
