@@ -4,18 +4,18 @@ using UnityEngine;
 
 namespace SproutPuzzle
 {
-    [RequireComponent(typeof(GameUI), typeof(GameAudio), typeof(ParticleBurst))]
+    [RequireComponent(typeof(GameUI), typeof(GameAudio), typeof(UIParticleBurst))]
     public sealed class RoundController : MonoBehaviour
     {
         [SerializeField] private LevelData level;
-        [SerializeField] private TileView tilePrefab;
+        [SerializeField] private UITile tilePrefab;
         [SerializeField] private GameArt art;
 
         private GameUI view;
         private GameAudio audio;
-        private TileBoard board;
-        private ScreenFlow screens;
-        private SettingsPanel settings;
+        private UITileBoard board;
+        private UIScreenFlow screens;
+        private UISettingsPanel settings;
         private RoundState round;
 
         public bool IsBusy { get; private set; }
@@ -24,10 +24,10 @@ namespace SproutPuzzle
         {
             view = GetComponent<GameUI>();
             audio = GetComponent<GameAudio>();
-            var effects = GetComponent<ParticleBurst>();
-            board = new TileBoard(view, tilePrefab, art, audio, effects);
-            screens = new ScreenFlow(view, art, audio, effects);
-            settings = new SettingsPanel(view, audio);
+            var effects = GetComponent<UIParticleBurst>();
+            board = new UITileBoard(view, tilePrefab, art, audio, effects);
+            screens = new UIScreenFlow(view, art, audio, effects);
+            settings = new UISettingsPanel(view, audio);
             view.Play.onClick.AddListener(BeginRound);
             view.Replay.onClick.AddListener(BeginRound);
             view.ReturnHome.onClick.AddListener(ReturnHome);

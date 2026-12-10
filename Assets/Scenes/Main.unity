@@ -516,7 +516,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!114 &504482930
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -789,7 +789,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!114 &747889700
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1052,7 +1052,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!222 &784171432
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1345,7 +1345,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!222 &817065945
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2052,7 +2052,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!222 &1006433202
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2360,7 +2360,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e518eebe0ef279f439f87c084905e883, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ParticleBurst
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.UIParticleBurst
 --- !u!114 &1168263389
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2865,7 +2865,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!114 &1363731042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3183,7 +3183,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!222 &1409099254
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3551,7 +3551,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f164bb86cc9fd149b74244a2ca719f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.ButtonScale
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.Tween
 --- !u!222 &1527225575
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -4,12 +4,12 @@ using UnityEngine.EventSystems;
 
 namespace SproutPuzzle
 {
-    internal sealed class SettingsPanel
+    internal sealed class UISettingsPanel
     {
         private readonly GameUI view;
         private readonly GameAudio audio;
 
-        public SettingsPanel(GameUI view, GameAudio audio)
+        public UISettingsPanel(GameUI view, GameAudio audio)
         {
             this.view = view;
             this.audio = audio;

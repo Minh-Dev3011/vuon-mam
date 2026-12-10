@@ -6,17 +6,17 @@ using Object = UnityEngine.Object;
 
 namespace SproutPuzzle
 {
-    internal sealed class TileBoard
+    internal sealed class UITileBoard
     {
         private readonly GameUI view;
-        private readonly TileView tilePrefab;
+        private readonly UITile tilePrefab;
         private readonly GameArt art;
         private readonly GameAudio audio;
-        private readonly ParticleBurst effects;
-        private readonly Dictionary<int, TileView> tileViews = new();
+        private readonly UIParticleBurst effects;
+        private readonly Dictionary<int, UITile> tileViews = new();
 
-        public TileBoard(GameUI view, TileView tilePrefab, GameArt art, GameAudio audio,
-            ParticleBurst effects)
+        public UITileBoard(GameUI view, UITile tilePrefab, GameArt art, GameAudio audio,
+            UIParticleBurst effects)
         {
             this.view = view;
             this.tilePrefab = tilePrefab;

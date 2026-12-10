@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle
 {
-    public sealed class ParticleBurst : MonoBehaviour
+    public sealed class UIParticleBurst : MonoBehaviour
     {
         private static readonly Color[] Colors =
         {

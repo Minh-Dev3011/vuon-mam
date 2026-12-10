@@ -51,7 +51,7 @@ Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode.
 ## Project layout
 
 - `Assets/Scenes/Main.unity` contains the Canvas and screen hierarchy. The UI can be edited directly in Unity.
-- `Assets/_Garden/Data/Harvest.asset` stores each tile's crop type, placement, and layer. `RoundState` owns the rules and tray state. `RoundController` coordinates round actions. `TileBoard` manages tile views and tray animations, `ScreenFlow` handles transitions and results, and `SettingsPanel` manages the audio settings panel.
+- `Assets/_Garden/Data/Harvest.asset` stores each tile's crop type, placement, and layer. `RoundState` owns the rules and tray state. `RoundController` coordinates round actions. `UITileBoard` manages tile views and tray animations, `UIScreenFlow` handles transitions and results, and `UISettingsPanel` manages the audio settings panel.
 - `Assets/_Garden/Prefabs/CropTile.prefab` serves all eight crop types. Source assets are in `Art` and `Audio`.
 
 ## Submission checklist

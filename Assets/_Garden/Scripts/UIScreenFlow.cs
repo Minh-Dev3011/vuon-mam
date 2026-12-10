@@ -5,14 +5,14 @@ using UnityEngine.EventSystems;
 
 namespace SproutPuzzle
 {
-    internal sealed class ScreenFlow
+    internal sealed class UIScreenFlow
     {
         private readonly GameUI view;
         private readonly GameArt art;
         private readonly GameAudio audio;
-        private readonly ParticleBurst effects;
+        private readonly UIParticleBurst effects;
 
-        public ScreenFlow(GameUI view, GameArt art, GameAudio audio, ParticleBurst effects)
+        public UIScreenFlow(GameUI view, GameArt art, GameAudio audio, UIParticleBurst effects)
         {
             this.view = view;
             this.art = art;
