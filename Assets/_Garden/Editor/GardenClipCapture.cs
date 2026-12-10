@@ -98,7 +98,7 @@ namespace VuonMam.Editor
 
                     if (actions.Count == 0 && !game.IsBusy && resultSince < 0)
                     {
-                        GardenSceneBuilder.Check(view.Result.gameObject.activeSelf &&
+                        GardenChecks.Check(view.Result.gameObject.activeSelf &&
                             view.ResultTitle.text == "Garden Cleared!", "The recording must end in a win.");
                         resultSince = time;
                     }

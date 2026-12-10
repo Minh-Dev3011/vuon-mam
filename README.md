@@ -51,7 +51,7 @@ Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode. The
 ## Project layout and verification
 
 - `Assets/Scenes/Main.unity` contains the Canvas and screen hierarchy. The UI can be edited directly in Unity.
-- `Assets/_Garden/Data/Harvest.asset` stores the crop type, placement, and layer of each tile. `GardenRound` manages the rules and tray state. `GardenGame` handles input, UI, and animation.
+- `Assets/_Garden/Data/Harvest.asset` stores each tile's crop type, placement, and layer. `GardenRound` manages the rules and tray state. `GardenGame` coordinates round actions, `GardenBoard` manages tile views and tray animations, and `GardenScreens` handles transitions, Settings, and results.
 - `Assets/_Garden/Prefabs/CropTile.prefab` serves all eight crop types. Source assets are in `Art` and `Audio`.
 - The Unity batch check opens the saved scene, exercises the UI through raycast clicks, and verifies win and loss, replay, Settings, visual effects, and audio cues. A failed check makes the Editor exit with a nonzero code.
 

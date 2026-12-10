@@ -54,21 +54,21 @@ namespace VuonMam.Editor
         {
             var art = AssetDatabase.LoadAssetAtPath<GardenArt>(ArtPath);
             var expected = Enum.GetNames(typeof(TileKind));
-            GardenSceneBuilder.Check(art.Crops.Select(sprite => sprite.name).SequenceEqual(expected) &&
+            GardenChecks.Check(art.Crops.Select(sprite => sprite.name).SequenceEqual(expected) &&
                 art.Crops.All(sprite => sprite.rect.width > 350 && sprite.rect.height > 350 &&
                     AssetDatabase.GetAssetPath(sprite).EndsWith("/Rain-Crops.png", StringComparison.Ordinal)),
                 "Each crop needs its own correctly sliced sprite.");
-            GardenSceneBuilder.Check(art.Illustration.rect.width > 1000 &&
+            GardenChecks.Check(art.Illustration.rect.width > 1000 &&
                 art.RoundedSurface.border.x > 0 && art.RainBackground.rect.height > 1500 &&
                 art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
-            GardenSceneBuilder.Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
+            GardenChecks.Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
                 art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000 &&
                 AssetDatabase.GetAssetPath(art.HomeWordmark) == $"{ArtFolder}/Sprout-Garden-Wordmark.png",
                 "Home needs a portrait background and a separate wordmark.");
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");
-                GardenSceneBuilder.Check(font != null && "Play Settings Garden Cleared! Tray Full."
+                GardenChecks.Check(font != null && "Play Settings Garden Cleared! Tray Full."
                     .All(character => character == ' ' || font.HasCharacter(character)), $"Missing English UI glyph in {file}.");
             }
             Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, English glyphs.");
