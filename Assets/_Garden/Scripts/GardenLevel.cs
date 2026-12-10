@@ -22,7 +22,7 @@ namespace VuonMam
         }
     }
 
-    [CreateAssetMenu(menuName = "Vườn Mầm/Garden Level")]
+    [CreateAssetMenu(menuName = "Sprout Garden/Garden Level")]
     public sealed class GardenLevel : ScriptableObject
     {
         public const float TileSize = 70;

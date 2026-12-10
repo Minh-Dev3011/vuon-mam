@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace VuonMam
 {
-    [CreateAssetMenu(menuName = "Vườn Mầm/Garden Art")]
+    [CreateAssetMenu(menuName = "Sprout Garden/Garden Art")]
     public sealed class GardenArt : ScriptableObject
     {
         public Sprite[] Crops;

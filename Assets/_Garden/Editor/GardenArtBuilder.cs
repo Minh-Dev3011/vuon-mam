@@ -41,7 +41,7 @@ namespace VuonMam.Editor
             if (art.HomeBackground == null)
                 art.HomeBackground = ImportSingle($"{ArtFolder}/Rain-Home.png");
             if (art.HomeWordmark == null)
-                art.HomeWordmark = ImportSingle($"{ArtFolder}/Rain-Wordmark.png");
+                art.HomeWordmark = ImportSingle($"{ArtFolder}/Sprout-Garden-Wordmark.png");
             if (current == null)
                 AssetDatabase.CreateAsset(art, ArtPath);
             else
@@ -62,12 +62,13 @@ namespace VuonMam.Editor
                 art.RoundedSurface.border.x > 0 && art.RainBackground.rect.height > 1500 &&
                 art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
             GardenSceneBuilder.Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
-                art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000,
+                art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000 &&
+                AssetDatabase.GetAssetPath(art.HomeWordmark) == $"{ArtFolder}/Sprout-Garden-Wordmark.png",
                 "Home needs a portrait background and a separate wordmark.");
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");
-                GardenSceneBuilder.Check(font != null && "Vườn Mầm Cài đặt Hiệu ứng Chơi lại"
+                GardenSceneBuilder.Check(font != null && "Bắt đầu Cài đặt Hiệu ứng Chơi lại"
                     .All(character => character == ' ' || font.HasCharacter(character)), $"Missing Vietnamese glyph in {file}.");
             }
             Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, Vietnamese glyphs.");

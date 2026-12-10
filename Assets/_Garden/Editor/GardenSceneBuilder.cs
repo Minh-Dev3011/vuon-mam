@@ -28,7 +28,7 @@ namespace VuonMam.Editor
         private static Font titleFont;
         private static Font bodyFont;
 
-        [MenuItem("Vườn Mầm/Rebuild Main Scene")]
+        [MenuItem("Sprout Garden/Rebuild Main Scene")]
         public static void Build()
         {
             LoadArt();
@@ -161,7 +161,7 @@ namespace VuonMam.Editor
         private static void BuildHome(GardenView view)
         {
             Box(view.Home, "Rain Home Background", 0, 0, 540, 960, Color.white).sprite = art.HomeBackground;
-            var wordmark = Box(view.Home, "Vườn Mầm Wordmark", 0, 266, 416, 208, Color.white);
+            var wordmark = Box(view.Home, "Sprout Garden Wordmark", 0, 266, 416, 208, Color.white);
             wordmark.sprite = art.HomeWordmark;
             wordmark.preserveAspect = true;
 
@@ -365,6 +365,7 @@ namespace VuonMam.Editor
         {
             var scene = SceneManager.GetActiveScene();
             var view = GetView(scene);
+            Check(PlayerSettings.productName == "Sprout Garden", "The Unity product name must match the Home wordmark.");
             Check(view != null && view.Frame.sizeDelta == new Vector2(540, 960), "Missing portrait frame.");
             Check(view.Home.gameObject.activeSelf && !view.Game.gameObject.activeSelf &&
                   !view.Result.gameObject.activeSelf && !view.SettingsOverlay.gameObject.activeSelf,

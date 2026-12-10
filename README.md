@@ -1,4 +1,4 @@
-# Vườn Mầm
+# Sprout Garden
 
 Demo Unity 2D cho bài test Intern Tech Art. Người chơi thu hoạch rau củ và trái cây bằng cách gom ba tile giống nhau vào khay. Mục tiêu của demo là thể hiện phong cách hình ảnh nhất quán và phản hồi rõ khi chạm tile, bay vào khay, ghép bộ ba và kết thúc ván.
 

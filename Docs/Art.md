@@ -1,4 +1,4 @@
-# Hình ảnh Vườn Mầm
+# Hình ảnh Sprout Garden
 
 Minh họa và bộ sprite được tạo bằng ImageGen tích hợp. Ảnh nguồn nằm trong [Assets/_Garden/Art](../Assets/_Garden/Art). Unity cắt atlas hiện tại thành tám sprite có tên theo loại tile.
 
@@ -8,7 +8,11 @@ Minh họa và bộ sprite được tạo bằng ImageGen tích hợp. Ảnh ngu
 - [Rain-Crops.png](../Assets/_Garden/Art/Rain-Crops.png) là atlas gameplay hiện tại. Prompt yêu cầu tám hình rau củ kiểu in trên gói hạt giống, nền alpha, lưới 4 × 2 với thứ tự dâu, cà rốt, nấm, nho, việt quất, bắp, súp lơ, bí đỏ. Mỗi icon cần có hình dáng dễ phân biệt khi thu nhỏ, ít nét khắc và bề mặt lì.
 - Nút bánh răng, mặt giấy của tile và khay là các lớp UI riêng được dựng trong Unity.
 - [Rain-Home.png](../Assets/_Garden/Art/Rain-Home.png) là nền Home tạo bằng ImageGen. Prompt giữ giỏ rau củ trên phiến đá, lá đọng mưa và hoa màu san hô trong mockup, rồi làm sạch vùng dành cho logo và nút để Unity đặt UI lên trên.
-- [Rain-Wordmark.png](../Assets/_Garden/Art/Rain-Wordmark.png) là logo chữ tách bằng ImageGen. Prompt giữ dòng “Vườn” và “Mầm” màu kem, với lá mầm nhỏ bên phải, trên nền alpha. Nút Bắt đầu và bánh răng Cài đặt là các điều khiển Unity riêng.
+- [Sprout-Garden-Wordmark.png](../Assets/_Garden/Art/Sprout-Garden-Wordmark.png) là logo hai dòng tạo bằng ImageGen tích hợp. Nút Bắt đầu và bánh răng Cài đặt là các điều khiển Unity riêng.
+
+### Prompt tạo logo tiếng Anh
+
+> Use case: logo-brand. Create a transparent title wordmark for a cozy indie Unity game called Sprout Garden. The attached original Vietnamese wordmark is a close graphical/style reference. Replace the lettering completely with exactly two stacked title-case English words, first line “Sprout”, second line “Garden”. No other text and no quote marks. Preserve the same approximate proportion and placement of the words as the provided title graphic, with a gentle optical offset, generous readable English spacing, and compact two-line composition. Keep the same thick, friendly editorial serif letterforms with clear bowls and confident curves, slightly cut-paper organic edges, warm soft ivory, restrained lightly printed paper grain, and a tiny muted sage-green two-leaf sprout at the right in a space where it cannot be mistaken for part of a character. Match the existing handcrafted leaf, tabletop-garden, rain-paper identity. Spell it exactly S-p-r-o-u-t G-a-r-d-e-n. Aim for clear legibility at a mobile UI width of 320 pixels. Approximate 2:1 landscape canvas, lettering centered and filling about 84 percent of width and 82 percent of height, with safe transparent padding. Genuine alpha behind and between all lettering. No shadow outside the lettering, no rectangular plate, no extra icons, no background texture, no border, no scene art. This is a production graphic for overlay in Unity, so isolate the title and its tiny stem cleanly.
 
 ## Prompt tạo minh họa
 
