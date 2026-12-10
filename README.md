@@ -15,7 +15,7 @@ The project supports mouse and touch through the Unity Input System.
 | Screen | Features |
 | --- | --- |
 | Home | **Play** opens the game. The gear opens **Settings**. |
-| Game | One level with 24 tiles across two layers, eight crop types, and a seven-slot tray. Covered tiles appear dim and cannot be selected. |
+| Game | One level with 24 tiles across two layers, eight crop types, and a seven-slot tray. Covered tiles appear dim and cannot be selected. The gear opens **Settings** during play. |
 | Result | Shows the round outcome. **Play Again** resets the board and **Home** returns to the main menu. |
 | Settings | Shared panel for Home and Game with **Sound Effects**, **Music**, and **Close**. |
 
@@ -56,5 +56,5 @@ Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode.
 
 ## Submission checklist
 
-- The project runs from a clean GitHub or GitLab clone. Include `Assets`, `Packages`, `ProjectSettings`, and the Unity `.meta` files.
-- The video runs continuously from Home through Settings and a winning round.
+- Submit a GitHub or GitLab link to the Unity source, including `Assets`, `Packages`, `ProjectSettings`, and the Unity `.meta` files. Verify that the project opens and runs from a clean clone.
+- Submit one gameplay clip showing Home, an open Settings popup, gameplay, and the winning Result screen.
