@@ -4,30 +4,30 @@ using UnityEngine;
 
 namespace SproutPuzzle
 {
-    [RequireComponent(typeof(GameUiReferences), typeof(AudioCuePlayer), typeof(UiParticleEmitter))]
+    [RequireComponent(typeof(GameUI), typeof(GameAudio), typeof(ParticleBurst))]
     public sealed class RoundController : MonoBehaviour
     {
-        [SerializeField] private LevelDefinition level;
-        [SerializeField] private CropTileView tilePrefab;
-        [SerializeField] private GameArtCatalog art;
+        [SerializeField] private LevelData level;
+        [SerializeField] private TileView tilePrefab;
+        [SerializeField] private GameArt art;
 
-        private GameUiReferences view;
-        private AudioCuePlayer audio;
-        private TileBoardPresenter board;
-        private ScreenFlowPresenter screens;
-        private SettingsPanelPresenter settings;
-        private TileMatchRound round;
+        private GameUI view;
+        private GameAudio audio;
+        private TileBoard board;
+        private ScreenFlow screens;
+        private SettingsPanel settings;
+        private RoundState round;
 
         public bool IsBusy { get; private set; }
 
         private void Awake()
         {
-            view = GetComponent<GameUiReferences>();
-            audio = GetComponent<AudioCuePlayer>();
-            var effects = GetComponent<UiParticleEmitter>();
-            board = new TileBoardPresenter(view, tilePrefab, art, audio, effects);
-            screens = new ScreenFlowPresenter(view, art, audio, effects);
-            settings = new SettingsPanelPresenter(view, audio);
+            view = GetComponent<GameUI>();
+            audio = GetComponent<GameAudio>();
+            var effects = GetComponent<ParticleBurst>();
+            board = new TileBoard(view, tilePrefab, art, audio, effects);
+            screens = new ScreenFlow(view, art, audio, effects);
+            settings = new SettingsPanel(view, audio);
             view.Play.onClick.AddListener(BeginRound);
             view.Replay.onClick.AddListener(BeginRound);
             view.ReturnHome.onClick.AddListener(ReturnHome);
@@ -45,7 +45,7 @@ namespace SproutPuzzle
         private void PopulateRound()
         {
             var layout = level.Layout();
-            round = new TileMatchRound(layout);
+            round = new RoundState(layout);
             board.Populate(layout, round, Select);
         }
 

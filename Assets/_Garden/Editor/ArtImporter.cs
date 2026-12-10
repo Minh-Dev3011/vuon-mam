@@ -7,21 +7,21 @@ using UnityEngine;
 
 namespace SproutPuzzle.Editor
 {
-    public static class GameArtImporter
+    public static class ArtImporter
     {
         internal const string ArtFolder = "Assets/_Garden/Art";
-        internal const string ArtPath = "Assets/_Garden/Data/GameArtCatalog.asset";
+        internal const string ArtPath = "Assets/_Garden/Data/GameArt.asset";
 
-        internal static GameArtCatalog GetOrCreate()
+        internal static GameArt GetOrCreate()
         {
-            var current = AssetDatabase.LoadAssetAtPath<GameArtCatalog>(ArtPath);
+            var current = AssetDatabase.LoadAssetAtPath<GameArt>(ArtPath);
             if (current != null && current.Crops != null && current.Crops.Length == 8 &&
                 current.Crops.All(sprite => sprite != null) &&
                 current.Illustration != null && current.RoundedSurface != null && current.RainBackground != null &&
                 current.SettingsIcon != null && current.HomeBackground != null && current.HomeWordmark != null)
                 return current;
 
-            var art = current == null ? ScriptableObject.CreateInstance<GameArtCatalog>() : current;
+            var art = current == null ? ScriptableObject.CreateInstance<GameArt>() : current;
             if (art.Illustration == null)
                 art.Illustration = ImportSingle($"{ArtFolder}/Garden-Illustration.png");
             if (art.RoundedSurface == null)

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e889cf2c015f33245b14b63c10242203, type: 3}
   m_Name: Harvest
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.LevelDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.LevelData
   cells:
   - Kind: 1
     Position: {x: -190, y: 165}

@@ -22,8 +22,8 @@ namespace SproutPuzzle
         }
     }
 
-    [CreateAssetMenu(menuName = "Sprout Garden/Level Definition")]
-    public sealed class LevelDefinition : ScriptableObject
+    [CreateAssetMenu(menuName = "Sprout Garden/Level Data")]
+    public sealed class LevelData : ScriptableObject
     {
         public const float TileSize = 70;
 

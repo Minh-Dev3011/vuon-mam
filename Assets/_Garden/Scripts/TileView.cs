@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle
 {
-    public sealed class CropTileView : MonoBehaviour
+    public sealed class TileView : MonoBehaviour
     {
         public Button Button;
         public Image Surface;

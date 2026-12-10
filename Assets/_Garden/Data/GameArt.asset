@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fbf899e1b3dae944ad8be53e1f816b3, type: 3}
-  m_Name: GameArtCatalog
-  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.GameArtCatalog
+  m_Name: GameArt
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.GameArt
   Crops:
   - {fileID: 523551454, guid: c803770a307558540a233c58a5b02fe5, type: 3}
   - {fileID: 1081242751, guid: c803770a307558540a233c58a5b02fe5, type: 3}

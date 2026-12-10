@@ -5,14 +5,14 @@ using UnityEngine.EventSystems;
 
 namespace SproutPuzzle
 {
-    internal sealed class ScreenFlowPresenter
+    internal sealed class ScreenFlow
     {
-        private readonly GameUiReferences view;
-        private readonly GameArtCatalog art;
-        private readonly AudioCuePlayer audio;
-        private readonly UiParticleEmitter effects;
+        private readonly GameUI view;
+        private readonly GameArt art;
+        private readonly GameAudio audio;
+        private readonly ParticleBurst effects;
 
-        public ScreenFlowPresenter(GameUiReferences view, GameArtCatalog art, AudioCuePlayer audio, UiParticleEmitter effects)
+        public ScreenFlow(GameUI view, GameArt art, GameAudio audio, ParticleBurst effects)
         {
             this.view = view;
             this.art = art;
@@ -29,8 +29,8 @@ namespace SproutPuzzle
             previousGroup.interactable = false;
             var curtain = view.Transition;
             curtain.gameObject.SetActive(true);
-            yield return CoroutineTween.Tween(0.17f, t =>
-                curtain.anchoredPosition = Vector2.right * Mathf.Lerp(-545, 0, CoroutineTween.Smooth(t)));
+            yield return Tween.Run(0.17f, t =>
+                curtain.anchoredPosition = Vector2.right * Mathf.Lerp(-545, 0, Tween.Smooth(t)));
 
             previousGroup.interactable = true;
             prepare();
@@ -41,8 +41,8 @@ namespace SproutPuzzle
             view.Result.gameObject.SetActive(view.Result == screen);
             var nextGroup = screen.GetComponent<CanvasGroup>();
             nextGroup.interactable = false;
-            yield return CoroutineTween.Tween(0.22f, t =>
-                curtain.anchoredPosition = Vector2.right * Mathf.Lerp(0, 545, CoroutineTween.EaseOut(t)));
+            yield return Tween.Run(0.22f, t =>
+                curtain.anchoredPosition = Vector2.right * Mathf.Lerp(0, 545, Tween.EaseOut(t)));
             curtain.gameObject.SetActive(false);
             nextGroup.interactable = true;
         }

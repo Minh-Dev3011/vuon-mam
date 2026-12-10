@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace SproutPuzzle
 {
-    public static class CoroutineTween
+    public static class Tween
     {
-        public static IEnumerator Tween(float duration, Action<float> update)
+        public static IEnumerator Run(float duration, Action<float> update)
         {
             var elapsed = 0f;
             update(0);

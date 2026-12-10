@@ -6,16 +6,16 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle.Editor
 {
-    internal static class PlayModeUiDriver
+    internal static class TestInput
     {
         internal static void Click(Button button)
         {
-            PuzzleValidation.Check(button.IsInteractable(), $"Cannot click {button.name}.");
+            ProjectChecks.Check(button.IsInteractable(), $"Cannot click {button.name}.");
             var system = EventSystem.current;
             var pointer = PointerAt(button);
             var hits = new List<RaycastResult>();
             system.RaycastAll(pointer, hits);
-            PuzzleValidation.Check(hits.Count > 0 &&
+            ProjectChecks.Check(hits.Count > 0 &&
                 ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) == button.gameObject,
                 $"Raycast at {button.name} hit {(hits.Count > 0 ? hits[0].gameObject.name : "nothing")}.");
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
@@ -31,12 +31,12 @@ namespace SproutPuzzle.Editor
             };
         }
 
-        internal static CropTileView FindTile(GameUiReferences view, int id)
+        internal static TileView FindTile(GameUI view, int id)
         {
             var prefix = $"Tile {id:00} ";
             foreach (Transform child in view.TileLayer)
                 if (child.name.StartsWith(prefix, StringComparison.Ordinal))
-                    return child.GetComponent<CropTileView>();
+                    return child.GetComponent<TileView>();
             throw new InvalidOperationException($"Tile {id} was not found on the board.");
         }
     }

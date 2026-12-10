@@ -4,12 +4,12 @@ using UnityEngine.EventSystems;
 
 namespace SproutPuzzle
 {
-    internal sealed class SettingsPanelPresenter
+    internal sealed class SettingsPanel
     {
-        private readonly GameUiReferences view;
-        private readonly AudioCuePlayer audio;
+        private readonly GameUI view;
+        private readonly GameAudio audio;
 
-        public SettingsPanelPresenter(GameUiReferences view, AudioCuePlayer audio)
+        public SettingsPanel(GameUI view, GameAudio audio)
         {
             this.view = view;
             this.audio = audio;
@@ -29,9 +29,9 @@ namespace SproutPuzzle
             screenGroup.interactable = false;
             settings.interactable = false;
             view.SettingsOverlay.gameObject.SetActive(true);
-            yield return CoroutineTween.Tween(opening ? 0.21f : 0.15f, t =>
+            yield return Tween.Run(opening ? 0.21f : 0.15f, t =>
             {
-                var progress = opening ? CoroutineTween.EaseOut(t) : 1 - CoroutineTween.Smooth(t);
+                var progress = opening ? Tween.EaseOut(t) : 1 - Tween.Smooth(t);
                 settings.alpha = progress;
                 view.SettingsPanel.localScale = Vector3.one * Mathf.Lerp(0.84f, 1, progress);
                 view.SettingsPanel.anchoredPosition = Vector2.down * Mathf.Lerp(22, 0, progress);

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle
 {
-    public sealed class UiParticleEmitter : MonoBehaviour
+    public sealed class ParticleBurst : MonoBehaviour
     {
         private static readonly Color[] Colors =
         {
@@ -37,7 +37,7 @@ namespace SproutPuzzle
                 particles[i] = particle;
             }
 
-            yield return CoroutineTween.Tween(0.43f, progress =>
+            yield return Tween.Run(0.43f, progress =>
             {
                 for (var i = 0; i < particles.Length; i++)
                 {
@@ -45,7 +45,7 @@ namespace SproutPuzzle
                     var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                     var petal = particles[i];
                     petal.rectTransform.anchoredPosition = direction * (0.6f + i % 5 * 0.11f) * distance *
-                        CoroutineTween.EaseOut(progress) + Vector2.down * (progress * progress * 34);
+                        Tween.EaseOut(progress) + Vector2.down * (progress * progress * 34);
                     petal.rectTransform.localEulerAngles = new Vector3(0, 0, angle * Mathf.Rad2Deg + 145 * progress);
                     petal.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.1f, 0.42f, progress);
                     var color = Colors[i % Colors.Length];

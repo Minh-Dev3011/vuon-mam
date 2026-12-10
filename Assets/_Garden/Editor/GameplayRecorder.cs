@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle.Editor
 {
-    internal static class GameplayClipRecorder
+    internal static class GameplayRecorder
     {
         private const int FramesPerSecond = 24;
 
@@ -22,17 +22,17 @@ namespace SproutPuzzle.Editor
             Directory.CreateDirectory(output);
 
             yield return null;
-            var view = UnityEngine.Object.FindFirstObjectByType<GameUiReferences>();
+            var view = UnityEngine.Object.FindFirstObjectByType<GameUI>();
             var game = view.GetComponent<RoundController>();
-            var audio = view.GetComponent<AudioCuePlayer>();
+            var audio = view.GetComponent<GameAudio>();
             var target = new RenderTexture(540, 960, 24, RenderTextureFormat.ARGB32);
             var pixels = new Texture2D(540, 960, TextureFormat.RGB24, false);
             var actions = new Queue<(Func<Button> ResolveButton, double DelayAfterClick)>();
             actions.Enqueue((() => view.HomeSettings, 1.15));
             actions.Enqueue((() => view.CloseSettings, 0.52));
             actions.Enqueue((() => view.Play, 0.52));
-            foreach (var id in PuzzleValidation.WinningRoute)
-                actions.Enqueue((() => PlayModeUiDriver.FindTile(view, id).Button, 0.12));
+            foreach (var id in ProjectChecks.WinningRoute)
+                actions.Enqueue((() => TestInput.FindTile(view, id).Button, 0.12));
 
             var pointer = new GameObject("Recording Tap", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             pointer.transform.SetParent(view.Frame, false);
@@ -69,7 +69,7 @@ namespace SproutPuzzle.Editor
                         var button = action.ResolveButton();
                         pointer.rectTransform.position = button.transform.position;
                         tapTime = time;
-                        PlayModeUiDriver.Click(button);
+                        TestInput.Click(button);
                         nextAction = time + action.DelayAfterClick;
                     }
 
@@ -84,7 +84,7 @@ namespace SproutPuzzle.Editor
                     var due = (int)(time * FramesPerSecond);
                     if (due > frame)
                     {
-                        var rendered = GameFrameCapture.Render(view, target, pixels, jpeg: true);
+                        var rendered = FrameCapture.Render(view, target, pixels, jpeg: true);
                         for (var index = frame + 1; index <= due; index++)
                         {
                             var path = Path.Combine(output, $"frame-{index:00000}.jpg");
@@ -96,7 +96,7 @@ namespace SproutPuzzle.Editor
 
                     if (actions.Count == 0 && !game.IsBusy && resultSince < 0)
                     {
-                        PuzzleValidation.Check(view.Result.gameObject.activeSelf &&
+                        ProjectChecks.Check(view.Result.gameObject.activeSelf &&
                             view.ResultTitle.text == "Garden Cleared!", "The recording must end in a win.");
                         resultSince = time;
                     }

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle.Editor
 {
-    public static class PuzzleValidation
+    public static class ProjectChecks
     {
         internal const int BlockedTile = 1;
         internal static readonly int[] WinningRoute =
@@ -18,9 +18,9 @@ namespace SproutPuzzle.Editor
 
         public static void VerifyGameplay()
         {
-            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(MainSceneBuilder.LevelPath);
+            var level = AssetDatabase.LoadAssetAtPath<LevelData>(MainSceneBuilder.LevelPath);
             var layout = level.Layout();
-            var round = new TileMatchRound(layout);
+            var round = new RoundState(layout);
             var covers = layout[BlockedTile].CoverIds;
             Check(covers.Length == 4 && round.IsBlocked(BlockedTile) &&
                 !round.TryPick(BlockedTile, out _) &&
@@ -46,15 +46,15 @@ namespace SproutPuzzle.Editor
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MainSceneBuilder.TilePrefabPath);
             Check(prefab != null, "The crop tile prefab is missing.");
             CheckScriptReferences(prefab);
-            var tile = prefab.GetComponent<CropTileView>();
+            var tile = prefab.GetComponent<TileView>();
             Check(tile != null && tile.Button != null && tile.Surface != null && tile.Artwork != null,
                 "Reusable tile prefab is incomplete.");
             Debug.Log("VUONMAM_GATE_2: win, lose, seventh-slot match, covered and duplicate input, tile prefab.");
         }
 
-        private static TileMatchRound Play(TilePlacement[] layout, int[] route, out TileMove move)
+        private static RoundState Play(TilePlacement[] layout, int[] route, out TileMove move)
         {
-            var round = new TileMatchRound(layout);
+            var round = new RoundState(layout);
             move = default;
             foreach (var id in route)
                 Check(round.TryPick(id, out move), $"Route rejected tile {id}.");
@@ -72,14 +72,14 @@ namespace SproutPuzzle.Editor
             var game = view.GetComponent<RoundController>();
             Check(game != null, "Main is missing its round controller.");
             using var setup = new SerializedObject(game);
-            Check(setup.FindProperty("level").objectReferenceValue is LevelDefinition &&
-                setup.FindProperty("tilePrefab").objectReferenceValue is CropTileView &&
-                setup.FindProperty("art").objectReferenceValue is GameArtCatalog,
+            Check(setup.FindProperty("level").objectReferenceValue is LevelData &&
+                setup.FindProperty("tilePrefab").objectReferenceValue is TileView &&
+                setup.FindProperty("art").objectReferenceValue is GameArt,
                 "The round controller must reference its level, tile prefab and art.");
             Check(view.Home.gameObject.activeSelf && !view.Game.gameObject.activeSelf &&
                   !view.Result.gameObject.activeSelf && !view.SettingsOverlay.gameObject.activeSelf,
                 "Startup should display only Home.");
-            Check(view.Slots.Length == TileMatchRound.TrayCapacity && view.Slots.All(slot => slot != null),
+            Check(view.Slots.Length == RoundState.TrayCapacity && view.Slots.All(slot => slot != null),
                 "Tray must have seven slots.");
             Check(view.Slots.Zip(view.Slots.Skip(1), (left, right) =>
                 right.anchoredPosition.x - left.anchoredPosition.x >= left.sizeDelta.x).All(fits => fits),
@@ -92,7 +92,7 @@ namespace SproutPuzzle.Editor
             Check(view.SettingsOverlay.GetComponent<Image>().raycastTarget, "Settings must block clicks behind it.");
             Check(view.Game.GetComponentsInChildren<Text>(true).Length == 0,
                 "Gameplay must show no title, count or other text.");
-            var homeArt = AssetDatabase.LoadAssetAtPath<GameArtCatalog>(GameArtImporter.ArtPath);
+            var homeArt = AssetDatabase.LoadAssetAtPath<GameArt>(ArtImporter.ArtPath);
             Check(homeArt.HomeWordmark != null &&
                 view.Home.GetComponentsInChildren<Text>(true).Select(label => label.text)
                     .SequenceEqual(new[] { "Play" }) &&
@@ -120,7 +120,7 @@ namespace SproutPuzzle.Editor
 
         internal static void VerifyArt()
         {
-            var art = AssetDatabase.LoadAssetAtPath<GameArtCatalog>(GameArtImporter.ArtPath);
+            var art = AssetDatabase.LoadAssetAtPath<GameArt>(ArtImporter.ArtPath);
             var expected = Enum.GetNames(typeof(TileKind));
             Check(art.Crops.Select(sprite => sprite.name).SequenceEqual(expected) &&
                 art.Crops.All(sprite => sprite.rect.width > 350 && sprite.rect.height > 350 &&
@@ -131,11 +131,11 @@ namespace SproutPuzzle.Editor
                 art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
             Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
                 art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000 &&
-                AssetDatabase.GetAssetPath(art.HomeWordmark) == $"{GameArtImporter.ArtFolder}/Sprout-Garden-Wordmark.png",
+                AssetDatabase.GetAssetPath(art.HomeWordmark) == $"{ArtImporter.ArtFolder}/Sprout-Garden-Wordmark.png",
                 "Home needs a portrait background and a separate wordmark.");
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
-                var font = AssetDatabase.LoadAssetAtPath<Font>($"{GameArtImporter.ArtFolder}/Fonts/{file}");
+                var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtImporter.ArtFolder}/Fonts/{file}");
                 Check(font != null && "Play Settings Garden Cleared! Tray Full."
                     .All(character => character == ' ' || font.HasCharacter(character)), $"Missing English UI glyph in {file}.");
             }

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace SproutPuzzle
 {
-    public sealed class GameUiReferences : MonoBehaviour
+    public sealed class GameUI : MonoBehaviour
     {
         public RectTransform Frame;
         public RectTransform Home;

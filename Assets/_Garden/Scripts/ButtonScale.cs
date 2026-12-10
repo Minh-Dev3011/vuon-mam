@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace SproutPuzzle
 {
     [RequireComponent(typeof(Button))]
-    public sealed class ButtonPressFeedback : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    public sealed class ButtonScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         private Button button;
         private float target = 1;

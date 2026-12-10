@@ -17,7 +17,7 @@ namespace SproutPuzzle
         }
     }
 
-    public sealed class TileMatchRound
+    public sealed class RoundState
     {
         public const int TrayCapacity = 7;
         private readonly TilePlacement[] tiles;
@@ -28,7 +28,7 @@ namespace SproutPuzzle
         public int Remaining { get; private set; }
         public RoundOutcome Outcome { get; private set; }
 
-        public TileMatchRound(TilePlacement[] layout)
+        public RoundState(TilePlacement[] layout)
         {
             tiles = layout;
             onBoard = new bool[tiles.Length];

@@ -5,7 +5,7 @@ namespace SproutPuzzle
 {
     public enum AudioCue { Button, PopupOpen, PopupClose, Pick, Match, Win, Lose }
 
-    public sealed class AudioCuePlayer : MonoBehaviour
+    public sealed class GameAudio : MonoBehaviour
     {
         public const string SoundPreference = "VuonMam.Sound";
         public const string MusicPreference = "VuonMam.Music";

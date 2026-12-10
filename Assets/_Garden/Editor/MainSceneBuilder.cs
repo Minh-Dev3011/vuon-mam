@@ -20,7 +20,7 @@ namespace SproutPuzzle.Editor
         public static void Build()
         {
             EnsureFolder("Data");
-            var art = GameArtImporter.GetOrCreate();
+            var art = ArtImporter.GetOrCreate();
             var layout = CreateLayout(art);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
@@ -28,10 +28,10 @@ namespace SproutPuzzle.Editor
             camera.orthographic = true;
             camera.transform.position = new Vector3(0, 0, -10);
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = GameUiLayout.Dark;
+            camera.backgroundColor = SceneLayout.Dark;
 
             var canvas = new GameObject("Garden Canvas", typeof(RectTransform), typeof(Canvas),
-                typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(GameUiReferences));
+                typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(GameUI));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -39,34 +39,34 @@ namespace SproutPuzzle.Editor
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var view = canvas.GetComponent<GameUiReferences>();
+            var view = canvas.GetComponent<GameUI>();
             layout.BuildScreens(view);
             InstallAudio(view);
-            view.gameObject.AddComponent<UiParticleEmitter>();
+            view.gameObject.AddComponent<ParticleBurst>();
             InstallGameplay(view, layout);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Main scene could not be saved.");
-            PuzzleValidation.VerifyScene();
+            ProjectChecks.VerifyScene();
         }
 
-        private static GameUiLayout CreateLayout(GameArtCatalog art)
+        private static SceneLayout CreateLayout(GameArt art)
         {
-            var titleFont = AssetDatabase.LoadAssetAtPath<Font>($"{GameArtImporter.ArtFolder}/Fonts/Fraunces.ttf");
-            var bodyFont = AssetDatabase.LoadAssetAtPath<Font>($"{GameArtImporter.ArtFolder}/Fonts/BeVietnamPro-Medium.ttf");
-            return new GameUiLayout(art, titleFont, bodyFont);
+            var titleFont = AssetDatabase.LoadAssetAtPath<Font>($"{ArtImporter.ArtFolder}/Fonts/Fraunces.ttf");
+            var bodyFont = AssetDatabase.LoadAssetAtPath<Font>($"{ArtImporter.ArtFolder}/Fonts/BeVietnamPro-Medium.ttf");
+            return new SceneLayout(art, titleFont, bodyFont);
         }
 
-        private static void InstallGameplay(GameUiReferences view, GameUiLayout layout)
+        private static void InstallGameplay(GameUI view, SceneLayout layout)
         {
             var tilePrefab = SaveTilePrefab(layout);
-            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(LevelPath);
+            var level = AssetDatabase.LoadAssetAtPath<LevelData>(LevelPath);
             if (level == null)
             {
-                level = ScriptableObject.CreateInstance<LevelDefinition>();
+                level = ScriptableObject.CreateInstance<LevelData>();
                 AssetDatabase.CreateAsset(level, LevelPath);
             }
-            var art = AssetDatabase.LoadAssetAtPath<GameArtCatalog>(GameArtImporter.ArtPath);
+            var art = AssetDatabase.LoadAssetAtPath<GameArt>(ArtImporter.ArtPath);
             var game = new SerializedObject(view.gameObject.AddComponent<RoundController>());
             game.FindProperty("level").objectReferenceValue = level;
             game.FindProperty("tilePrefab").objectReferenceValue = tilePrefab;
@@ -75,7 +75,7 @@ namespace SproutPuzzle.Editor
             AssetDatabase.SaveAssets();
         }
 
-        private static CropTileView SaveTilePrefab(GameUiLayout layout)
+        private static TileView SaveTilePrefab(SceneLayout layout)
         {
             EnsureFolder("Prefabs");
             var tile = layout.CreateTile();
@@ -84,7 +84,7 @@ namespace SproutPuzzle.Editor
                 var prefab = PrefabUtility.SaveAsPrefabAsset(tile.gameObject, TilePrefabPath);
                 if (prefab == null)
                     throw new InvalidOperationException("The crop tile prefab could not be saved.");
-                return prefab.GetComponent<CropTileView>();
+                return prefab.GetComponent<TileView>();
             }
             finally
             {
@@ -98,9 +98,9 @@ namespace SproutPuzzle.Editor
                 AssetDatabase.CreateFolder("Assets/_Garden", name);
         }
 
-        private static void InstallAudio(GameUiReferences view)
+        private static void InstallAudio(GameUI view)
         {
-            var audio = view.gameObject.AddComponent<AudioCuePlayer>();
+            var audio = view.gameObject.AddComponent<GameAudio>();
             audio.SoundSource = AudioChannel(view.transform, "Sound");
             audio.MusicSource = AudioChannel(view.transform, "Music");
             audio.SoundSource.volume = 0.58f;
@@ -126,8 +126,8 @@ namespace SproutPuzzle.Editor
             return channel;
         }
 
-        internal static GameUiReferences GetView(Scene scene) => scene.GetRootGameObjects()
-            .Select(root => root.GetComponent<GameUiReferences>())
+        internal static GameUI GetView(Scene scene) => scene.GetRootGameObjects()
+            .Select(root => root.GetComponent<GameUI>())
             .FirstOrDefault(candidate => candidate != null);
     }
 }

@@ -6,17 +6,17 @@ using Object = UnityEngine.Object;
 
 namespace SproutPuzzle
 {
-    internal sealed class TileBoardPresenter
+    internal sealed class TileBoard
     {
-        private readonly GameUiReferences view;
-        private readonly CropTileView tilePrefab;
-        private readonly GameArtCatalog art;
-        private readonly AudioCuePlayer audio;
-        private readonly UiParticleEmitter effects;
-        private readonly Dictionary<int, CropTileView> tileViews = new();
+        private readonly GameUI view;
+        private readonly TileView tilePrefab;
+        private readonly GameArt art;
+        private readonly GameAudio audio;
+        private readonly ParticleBurst effects;
+        private readonly Dictionary<int, TileView> tileViews = new();
 
-        public TileBoardPresenter(GameUiReferences view, CropTileView tilePrefab, GameArtCatalog art, AudioCuePlayer audio,
-            UiParticleEmitter effects)
+        public TileBoard(GameUI view, TileView tilePrefab, GameArt art, GameAudio audio,
+            ParticleBurst effects)
         {
             this.view = view;
             this.tilePrefab = tilePrefab;
@@ -25,7 +25,7 @@ namespace SproutPuzzle
             this.effects = effects;
         }
 
-        public void Populate(TilePlacement[] layout, TileMatchRound round, Action<int> select)
+        public void Populate(TilePlacement[] layout, RoundState round, Action<int> select)
         {
             Clear();
             foreach (var tile in layout)
@@ -45,7 +45,7 @@ namespace SproutPuzzle
             tileViews.Clear();
         }
 
-        public IEnumerator AnimateMove(int id, TileMove move, TileMatchRound round)
+        public IEnumerator AnimateMove(int id, TileMove move, RoundState round)
         {
             audio.Play(AudioCue.Pick);
             var selected = tileViews[id];
@@ -59,12 +59,12 @@ namespace SproutPuzzle
         {
             var startingSize = selected.sizeDelta;
             var traySize = view.Slots[0].sizeDelta - Vector2.one * 2;
-            yield return CoroutineTween.Tween(0.075f, t =>
-                selected.localScale = Vector3.one * Mathf.Lerp(1, 1.12f, CoroutineTween.EaseOut(t)));
+            yield return Tween.Run(0.075f, t =>
+                selected.localScale = Vector3.one * Mathf.Lerp(1, 1.12f, Tween.EaseOut(t)));
 
             yield return MoveTray(move.BeforeMatch, 0.205f, selected, t =>
             {
-                selected.sizeDelta = Vector2.Lerp(startingSize, traySize, CoroutineTween.EaseOut(t));
+                selected.sizeDelta = Vector2.Lerp(startingSize, traySize, Tween.EaseOut(t));
                 selected.localScale = Vector3.one * (1 + 0.12f * (1 - t));
                 selected.localEulerAngles = new Vector3(0, 0, 12 * Mathf.Sin(t * Mathf.PI));
             });
@@ -81,11 +81,11 @@ namespace SproutPuzzle
             audio.Play(AudioCue.Match);
             var middle = tileViews[matched[1]].Rect.anchoredPosition;
             effects.Burst(view.EffectsLayer, art.RoundedSurface, middle, 18, 146);
-            yield return CoroutineTween.Tween(0.23f, progress =>
+            yield return Tween.Run(0.23f, progress =>
             {
                 var scale = progress < 0.34f
                     ? Mathf.Lerp(1, 1.14f, progress / 0.34f)
-                    : Mathf.Lerp(1.14f, 0.06f, CoroutineTween.EaseOut(Mathf.InverseLerp(0.34f, 1, progress)));
+                    : Mathf.Lerp(1.14f, 0.06f, Tween.EaseOut(Mathf.InverseLerp(0.34f, 1, progress)));
                 foreach (var id in matched)
                     tileViews[id].Rect.localScale = Vector3.one * scale;
             });
@@ -108,11 +108,11 @@ namespace SproutPuzzle
                 starts[i] = rects[i].anchoredPosition;
                 targets[i] = view.EffectsLayer.InverseTransformPoint(view.Slots[i].position);
             }
-            yield return CoroutineTween.Tween(duration, progress =>
+            yield return Tween.Run(duration, progress =>
             {
                 for (var i = 0; i < rects.Length; i++)
                 {
-                    var position = Vector2.Lerp(starts[i], targets[i], CoroutineTween.Smooth(progress));
+                    var position = Vector2.Lerp(starts[i], targets[i], Tween.Smooth(progress));
                     if (rects[i] == flying)
                     {
                         position += new Vector2(39, 21) * Mathf.Sin(progress * Mathf.PI);
@@ -123,7 +123,7 @@ namespace SproutPuzzle
             });
         }
 
-        private void RefreshCoverage(TileMatchRound round)
+        private void RefreshCoverage(RoundState round)
         {
             foreach (var entry in tileViews)
                 if (round.IsOnBoard(entry.Key))

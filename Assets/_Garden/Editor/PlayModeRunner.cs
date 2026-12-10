@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SproutPuzzle.Editor
 {
     [InitializeOnLoad]
-    public static class PlayModeBatchRunner
+    public static class PlayModeRunner
     {
         private const string Pending = "SproutPuzzle.PlayModePending";
         private const string Recording = "SproutPuzzle.RecordClip";
@@ -15,7 +15,7 @@ namespace SproutPuzzle.Editor
         private static int previousSound;
         private static int previousMusic;
 
-        static PlayModeBatchRunner()
+        static PlayModeRunner()
         {
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
@@ -32,9 +32,9 @@ namespace SproutPuzzle.Editor
         private static void Start(bool record)
         {
             EditorSceneManager.OpenScene(MainSceneBuilder.ScenePath);
-            PuzzleValidation.VerifyScene();
-            PuzzleValidation.VerifyGameplay();
-            PuzzleValidation.VerifyArt();
+            ProjectChecks.VerifyScene();
+            ProjectChecks.VerifyGameplay();
+            ProjectChecks.VerifyArt();
             SessionState.SetBool(Recording, record);
             SessionState.SetBool(Pending, true);
             EditorApplication.delayCall += EditorApplication.EnterPlaymode;
@@ -45,11 +45,11 @@ namespace SproutPuzzle.Editor
             if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Pending, false))
                 return;
 
-            previousSound = PlayerPrefs.GetInt(AudioCuePlayer.SoundPreference, -1);
-            previousMusic = PlayerPrefs.GetInt(AudioCuePlayer.MusicPreference, -1);
+            previousSound = PlayerPrefs.GetInt(GameAudio.SoundPreference, -1);
+            previousMusic = PlayerPrefs.GetInt(GameAudio.MusicPreference, -1);
             routine = SessionState.GetBool(Recording, false)
-                ? GameplayClipRecorder.Record()
-                : GameplayPlayModeChecks.Run();
+                ? GameplayRecorder.Record()
+                : GameplayTests.Run();
             EditorApplication.update += Tick;
         }
 
@@ -74,8 +74,8 @@ namespace SproutPuzzle.Editor
             SessionState.EraseBool(Pending);
             SessionState.EraseBool(Recording);
             (routine as IDisposable)?.Dispose();
-            RestorePreference(AudioCuePlayer.SoundPreference, previousSound);
-            RestorePreference(AudioCuePlayer.MusicPreference, previousMusic);
+            RestorePreference(GameAudio.SoundPreference, previousSound);
+            RestorePreference(GameAudio.MusicPreference, previousMusic);
             PlayerPrefs.Save();
             EditorApplication.Exit(exitCode);
         }

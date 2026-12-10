@@ -5,9 +5,9 @@ using UnityEngine.Rendering;
 
 namespace SproutPuzzle.Editor
 {
-    internal static class GameFrameCapture
+    internal static class FrameCapture
     {
-        public static byte[] Render(GameUiReferences view, RenderTexture target, Texture2D pixels, bool jpeg = false)
+        public static byte[] Render(GameUI view, RenderTexture target, Texture2D pixels, bool jpeg = false)
         {
             var camera = Camera.main;
             var canvas = view.GetComponent<Canvas>();
@@ -45,7 +45,7 @@ namespace SproutPuzzle.Editor
             }
         }
 
-        public static void SavePreview(GameUiReferences view, string name)
+        public static void SavePreview(GameUI view, string name)
         {
             var args = Environment.GetCommandLineArgs();
             var index = Array.IndexOf(args, "-gardenPreviews");
