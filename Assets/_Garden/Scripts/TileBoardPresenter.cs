@@ -4,19 +4,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    internal sealed class GardenBoard
+    internal sealed class TileBoardPresenter
     {
-        private readonly GardenView view;
-        private readonly GardenTileView tilePrefab;
-        private readonly GardenArt art;
-        private readonly GardenAudio audio;
-        private readonly GardenEffects effects;
-        private readonly Dictionary<int, GardenTileView> tileViews = new();
+        private readonly GameUiReferences view;
+        private readonly CropTileView tilePrefab;
+        private readonly GameArtCatalog art;
+        private readonly AudioCuePlayer audio;
+        private readonly UiParticleEmitter effects;
+        private readonly Dictionary<int, CropTileView> tileViews = new();
 
-        public GardenBoard(GardenView view, GardenTileView tilePrefab, GardenArt art, GardenAudio audio,
-            GardenEffects effects)
+        public TileBoardPresenter(GameUiReferences view, CropTileView tilePrefab, GameArtCatalog art, AudioCuePlayer audio,
+            UiParticleEmitter effects)
         {
             this.view = view;
             this.tilePrefab = tilePrefab;
@@ -25,7 +25,7 @@ namespace VuonMam
             this.effects = effects;
         }
 
-        public void Populate(GardenTile[] layout, GardenRound round, Action<int> select)
+        public void Populate(TilePlacement[] layout, TileMatchRound round, Action<int> select)
         {
             Clear();
             foreach (var tile in layout)
@@ -45,9 +45,9 @@ namespace VuonMam
             tileViews.Clear();
         }
 
-        public IEnumerator AnimateMove(int id, GardenMove move, GardenRound round)
+        public IEnumerator AnimateMove(int id, TileMove move, TileMatchRound round)
         {
-            audio.Play(GardenCue.Pick);
+            audio.Play(AudioCue.Pick);
             var selected = tileViews[id];
             selected.Rect.SetParent(view.EffectsLayer, true);
             selected.EnterTray();
@@ -55,16 +55,16 @@ namespace VuonMam
             return AnimateTrayMove(selected.Rect, move, round.Tray);
         }
 
-        private IEnumerator AnimateTrayMove(RectTransform selected, GardenMove move, IReadOnlyList<int> remaining)
+        private IEnumerator AnimateTrayMove(RectTransform selected, TileMove move, IReadOnlyList<int> remaining)
         {
             var startingSize = selected.sizeDelta;
             var traySize = view.Slots[0].sizeDelta - Vector2.one * 2;
-            yield return GardenMotion.Tween(0.075f, t =>
-                selected.localScale = Vector3.one * Mathf.Lerp(1, 1.12f, GardenMotion.EaseOut(t)));
+            yield return CoroutineTween.Tween(0.075f, t =>
+                selected.localScale = Vector3.one * Mathf.Lerp(1, 1.12f, CoroutineTween.EaseOut(t)));
 
             yield return MoveTray(move.BeforeMatch, 0.205f, selected, t =>
             {
-                selected.sizeDelta = Vector2.Lerp(startingSize, traySize, GardenMotion.EaseOut(t));
+                selected.sizeDelta = Vector2.Lerp(startingSize, traySize, CoroutineTween.EaseOut(t));
                 selected.localScale = Vector3.one * (1 + 0.12f * (1 - t));
                 selected.localEulerAngles = new Vector3(0, 0, 12 * Mathf.Sin(t * Mathf.PI));
             });
@@ -78,14 +78,14 @@ namespace VuonMam
 
         private IEnumerator ClearMatch(int[] matched)
         {
-            audio.Play(GardenCue.Match);
+            audio.Play(AudioCue.Match);
             var middle = tileViews[matched[1]].Rect.anchoredPosition;
             effects.Burst(view.EffectsLayer, art.RoundedSurface, middle, 18, 146);
-            yield return GardenMotion.Tween(0.23f, progress =>
+            yield return CoroutineTween.Tween(0.23f, progress =>
             {
                 var scale = progress < 0.34f
                     ? Mathf.Lerp(1, 1.14f, progress / 0.34f)
-                    : Mathf.Lerp(1.14f, 0.06f, GardenMotion.EaseOut(Mathf.InverseLerp(0.34f, 1, progress)));
+                    : Mathf.Lerp(1.14f, 0.06f, CoroutineTween.EaseOut(Mathf.InverseLerp(0.34f, 1, progress)));
                 foreach (var id in matched)
                     tileViews[id].Rect.localScale = Vector3.one * scale;
             });
@@ -108,11 +108,11 @@ namespace VuonMam
                 starts[i] = rects[i].anchoredPosition;
                 targets[i] = view.EffectsLayer.InverseTransformPoint(view.Slots[i].position);
             }
-            yield return GardenMotion.Tween(duration, progress =>
+            yield return CoroutineTween.Tween(duration, progress =>
             {
                 for (var i = 0; i < rects.Length; i++)
                 {
-                    var position = Vector2.Lerp(starts[i], targets[i], GardenMotion.Smooth(progress));
+                    var position = Vector2.Lerp(starts[i], targets[i], CoroutineTween.Smooth(progress));
                     if (rects[i] == flying)
                     {
                         position += new Vector2(39, 21) * Mathf.Sin(progress * Mathf.PI);
@@ -123,7 +123,7 @@ namespace VuonMam
             });
         }
 
-        private void RefreshCoverage(GardenRound round)
+        private void RefreshCoverage(TileMatchRound round)
         {
             foreach (var entry in tileViews)
                 if (round.IsOnBoard(entry.Key))

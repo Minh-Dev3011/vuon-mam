@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    public sealed class GardenView : MonoBehaviour
+    public sealed class GameUiReferences : MonoBehaviour
     {
         public RectTransform Frame;
         public RectTransform Home;

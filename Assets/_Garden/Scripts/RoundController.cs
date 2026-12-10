@@ -2,30 +2,32 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    [RequireComponent(typeof(GardenView), typeof(GardenAudio), typeof(GardenEffects))]
-    public sealed class GardenGame : MonoBehaviour
+    [RequireComponent(typeof(GameUiReferences), typeof(AudioCuePlayer), typeof(UiParticleEmitter))]
+    public sealed class RoundController : MonoBehaviour
     {
-        [SerializeField] private GardenLevel level;
-        [SerializeField] private GardenTileView tilePrefab;
-        [SerializeField] private GardenArt art;
+        [SerializeField] private LevelDefinition level;
+        [SerializeField] private CropTileView tilePrefab;
+        [SerializeField] private GameArtCatalog art;
 
-        private GardenView view;
-        private GardenAudio audio;
-        private GardenBoard board;
-        private GardenScreens screens;
-        private GardenRound round;
+        private GameUiReferences view;
+        private AudioCuePlayer audio;
+        private TileBoardPresenter board;
+        private ScreenFlowPresenter screens;
+        private SettingsPanelPresenter settings;
+        private TileMatchRound round;
 
         public bool IsBusy { get; private set; }
 
         private void Awake()
         {
-            view = GetComponent<GardenView>();
-            audio = GetComponent<GardenAudio>();
-            var effects = GetComponent<GardenEffects>();
-            board = new GardenBoard(view, tilePrefab, art, audio, effects);
-            screens = new GardenScreens(view, art, audio, effects);
+            view = GetComponent<GameUiReferences>();
+            audio = GetComponent<AudioCuePlayer>();
+            var effects = GetComponent<UiParticleEmitter>();
+            board = new TileBoardPresenter(view, tilePrefab, art, audio, effects);
+            screens = new ScreenFlowPresenter(view, art, audio, effects);
+            settings = new SettingsPanelPresenter(view, audio);
             view.Play.onClick.AddListener(BeginRound);
             view.Replay.onClick.AddListener(BeginRound);
             view.ReturnHome.onClick.AddListener(ReturnHome);
@@ -36,26 +38,27 @@ namespace VuonMam
 
         private void BeginRound()
         {
-            if (!IsBusy && !screens.SettingsOpen)
-                StartAction(screens.TransitionTo(view.Game, PopulateRound), GardenCue.Button);
+            if (!IsBusy && !settings.IsOpen)
+                StartAction(screens.TransitionTo(view.Game, PopulateRound), AudioCue.Button);
         }
 
         private void PopulateRound()
         {
             var layout = level.Layout();
-            round = new GardenRound(layout);
+            round = new TileMatchRound(layout);
             board.Populate(layout, round, Select);
         }
 
         private void Select(int id)
         {
-            if (IsBusy || round == null || !screens.CanSelectTile || !round.TryPick(id, out var move))
+            if (IsBusy || round == null || screens.ActiveScreen != view.Game || settings.IsOpen ||
+                !round.TryPick(id, out var move))
                 return;
 
             StartAction(PlayMove(id, move));
         }
 
-        private IEnumerator PlayMove(int id, GardenMove move)
+        private IEnumerator PlayMove(int id, TileMove move)
         {
             yield return board.AnimateMove(id, move, round);
 
@@ -69,8 +72,8 @@ namespace VuonMam
 
         private void ReturnHome()
         {
-            if (!IsBusy && !screens.SettingsOpen)
-                StartAction(screens.TransitionTo(view.Home, ClearRound), GardenCue.Button);
+            if (!IsBusy && !settings.IsOpen)
+                StartAction(screens.TransitionTo(view.Home, ClearRound), AudioCue.Button);
         }
 
         private void ClearRound()
@@ -81,23 +84,23 @@ namespace VuonMam
 
         private void OpenSettings()
         {
-            if (!IsBusy && !screens.SettingsOpen)
-                StartAction(screens.AnimateSettings(true), GardenCue.PopupOpen);
+            if (!IsBusy && !settings.IsOpen)
+                StartAction(settings.Animate(true, screens.ActiveScreen), AudioCue.PopupOpen);
         }
 
         private void CloseSettings()
         {
-            if (!IsBusy && screens.SettingsOpen)
-                StartAction(screens.AnimateSettings(false), GardenCue.PopupClose);
+            if (!IsBusy && settings.IsOpen)
+                StartAction(settings.Animate(false, screens.ActiveScreen), AudioCue.PopupClose);
         }
 
-        private void StartAction(IEnumerator action, GardenCue? cue = null)
+        private void StartAction(IEnumerator action, AudioCue? cue = null)
         {
             IsBusy = true;
             StartCoroutine(RunAction(action, cue));
         }
 
-        private IEnumerator RunAction(IEnumerator action, GardenCue? cue)
+        private IEnumerator RunAction(IEnumerator action, AudioCue? cue)
         {
             try
             {

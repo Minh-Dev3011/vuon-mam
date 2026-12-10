@@ -6,9 +6,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VuonMam.Editor
+namespace SproutPuzzle.Editor
 {
-    internal static class GardenClipCapture
+    internal static class GameplayClipRecorder
     {
         private const int FramesPerSecond = 24;
 
@@ -22,19 +22,17 @@ namespace VuonMam.Editor
             Directory.CreateDirectory(output);
 
             yield return null;
-            var view = UnityEngine.Object.FindFirstObjectByType<GardenView>();
-            var game = view.GetComponent<GardenGame>();
-            var audio = view.GetComponent<GardenAudio>();
-            var oldSound = PlayerPrefs.GetInt(GardenAudio.SoundPreference, -1);
-            var oldMusic = PlayerPrefs.GetInt(GardenAudio.MusicPreference, -1);
+            var view = UnityEngine.Object.FindFirstObjectByType<GameUiReferences>();
+            var game = view.GetComponent<RoundController>();
+            var audio = view.GetComponent<AudioCuePlayer>();
             var target = new RenderTexture(540, 960, 24, RenderTextureFormat.ARGB32);
             var pixels = new Texture2D(540, 960, TextureFormat.RGB24, false);
-            var actions = new Queue<Func<Button>>();
-            actions.Enqueue(() => view.HomeSettings);
-            actions.Enqueue(() => view.CloseSettings);
-            actions.Enqueue(() => view.Play);
-            foreach (var id in GardenChecks.WinningRoute)
-                actions.Enqueue(() => GardenPlayCheck.FindTile(view, id).Button);
+            var actions = new Queue<(Func<Button> ResolveButton, double DelayAfterClick)>();
+            actions.Enqueue((() => view.HomeSettings, 1.15));
+            actions.Enqueue((() => view.CloseSettings, 0.52));
+            actions.Enqueue((() => view.Play, 0.52));
+            foreach (var id in PuzzleValidation.WinningRoute)
+                actions.Enqueue((() => PlayModeUiDriver.FindTile(view, id).Button, 0.12));
 
             var pointer = new GameObject("Recording Tap", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             pointer.transform.SetParent(view.Frame, false);
@@ -46,7 +44,7 @@ namespace VuonMam.Editor
             using var timeline = new StreamWriter(Path.Combine(output, "audio.tsv"));
             var start = Time.realtimeSinceStartupAsDouble;
             timeline.WriteLine(FormattableString.Invariant($"0	GardenTheme	{audio.MusicSource.volume}"));
-            void OnCue(GardenCue cue) =>
+            void OnCue(AudioCue cue) =>
                 timeline.WriteLine(FormattableString.Invariant(
                     $"{Time.realtimeSinceStartupAsDouble - start:F4}	{cue}	{audio.SoundSource.volume}"));
             var frame = -1;
@@ -67,12 +65,12 @@ namespace VuonMam.Editor
                     var time = Time.realtimeSinceStartupAsDouble - start;
                     if (!game.IsBusy && time >= nextAction && actions.Count > 0)
                     {
-                        var button = actions.Dequeue()();
+                        var action = actions.Dequeue();
+                        var button = action.ResolveButton();
                         pointer.rectTransform.position = button.transform.position;
                         tapTime = time;
-                        GardenPlayCheck.Click(button);
-                        var delay = actions.Count == 26 ? 1.15 : actions.Count >= 24 ? 0.52 : 0.12;
-                        nextAction = time + delay;
+                        PlayModeUiDriver.Click(button);
+                        nextAction = time + action.DelayAfterClick;
                     }
 
                     var tapProgress = (float)((time - tapTime) / 0.29);
@@ -86,11 +84,11 @@ namespace VuonMam.Editor
                     var due = (int)(time * FramesPerSecond);
                     if (due > frame)
                     {
-                        var rendered = GardenScreenCapture.Render(view, target, pixels, jpeg: true);
-                        while (++frame <= due)
+                        var rendered = GameFrameCapture.Render(view, target, pixels, jpeg: true);
+                        for (var index = frame + 1; index <= due; index++)
                         {
-                            var path = Path.Combine(output, $"frame-{frame:00000}.jpg");
-                            File.WriteAllBytes(path, frame == due ? rendered : previousFrame ?? rendered);
+                            var path = Path.Combine(output, $"frame-{index:00000}.jpg");
+                            File.WriteAllBytes(path, index == due ? rendered : previousFrame ?? rendered);
                         }
                         frame = due;
                         previousFrame = rendered;
@@ -98,7 +96,7 @@ namespace VuonMam.Editor
 
                     if (actions.Count == 0 && !game.IsBusy && resultSince < 0)
                     {
-                        GardenChecks.Check(view.Result.gameObject.activeSelf &&
+                        PuzzleValidation.Check(view.Result.gameObject.activeSelf &&
                             view.ResultTitle.text == "Garden Cleared!", "The recording must end in a win.");
                         resultSince = time;
                     }
@@ -115,22 +113,11 @@ namespace VuonMam.Editor
             finally
             {
                 audio.CuePlayed -= OnCue;
-                RestorePreference(GardenAudio.SoundPreference, oldSound);
-                RestorePreference(GardenAudio.MusicPreference, oldMusic);
-                PlayerPrefs.Save();
                 target.Release();
                 UnityEngine.Object.Destroy(target);
                 UnityEngine.Object.Destroy(pixels);
                 UnityEngine.Object.Destroy(pointer.gameObject);
             }
-        }
-
-        private static void RestorePreference(string key, int value)
-        {
-            if (value < 0)
-                PlayerPrefs.DeleteKey(key);
-            else
-                PlayerPrefs.SetInt(key, value);
         }
     }
 }

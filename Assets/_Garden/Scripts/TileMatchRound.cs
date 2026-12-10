@@ -1,26 +1,26 @@
 using System;
 using System.Collections.Generic;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
     public enum RoundOutcome { Playing, Won, Lost }
 
-    public readonly struct GardenMove
+    public readonly struct TileMove
     {
         public readonly int[] BeforeMatch;
         public readonly int[] Matched;
 
-        public GardenMove(int[] beforeMatch, int[] matched)
+        public TileMove(int[] beforeMatch, int[] matched)
         {
             BeforeMatch = beforeMatch;
             Matched = matched;
         }
     }
 
-    public sealed class GardenRound
+    public sealed class TileMatchRound
     {
         public const int TrayCapacity = 7;
-        private readonly GardenTile[] tiles;
+        private readonly TilePlacement[] tiles;
         private readonly bool[] onBoard;
         private readonly List<int> tray = new(TrayCapacity);
 
@@ -28,7 +28,7 @@ namespace VuonMam
         public int Remaining { get; private set; }
         public RoundOutcome Outcome { get; private set; }
 
-        public GardenRound(GardenTile[] layout)
+        public TileMatchRound(TilePlacement[] layout)
         {
             tiles = layout;
             onBoard = new bool[tiles.Length];
@@ -48,7 +48,7 @@ namespace VuonMam
             return false;
         }
 
-        public bool TryPick(int id, out GardenMove move)
+        public bool TryPick(int id, out TileMove move)
         {
             move = default;
             if (Outcome != RoundOutcome.Playing || !IsOnBoard(id) || IsBlocked(id))
@@ -66,11 +66,11 @@ namespace VuonMam
             if (position >= 2 && tiles[tray[position - 2]].Kind == kind &&
                 tiles[tray[position - 1]].Kind == kind)
             {
-                matched = tray.GetRange(position - 2, 3).ToArray();
+                matched = new[] { tray[position - 2], tray[position - 1], id };
                 tray.RemoveRange(position - 2, 3);
             }
 
-            move = new GardenMove(beforeMatch, matched);
+            move = new TileMove(beforeMatch, matched);
             if (Remaining == 0 && tray.Count == 0)
                 Outcome = RoundOutcome.Won;
             else if (tray.Count == TrayCapacity)

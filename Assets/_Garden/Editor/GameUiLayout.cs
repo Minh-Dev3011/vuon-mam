@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VuonMam.Editor
+namespace SproutPuzzle.Editor
 {
-    internal sealed class GardenSceneLayout
+    internal sealed class GameUiLayout
     {
         private static readonly Color Paper = new Color32(248, 234, 202, 255);
         internal static readonly Color Dark = new Color32(35, 59, 42, 255);
@@ -15,18 +15,18 @@ namespace VuonMam.Editor
         private static readonly Color RainShade = new Color32(17, 60, 52, 255);
         private static readonly Color RainGreen = new Color32(59, 117, 85, 255);
         private static readonly Color RainMint = new Color32(161, 203, 159, 255);
-        private readonly GardenArt art;
+        private readonly GameArtCatalog art;
         private readonly Font titleFont;
         private readonly Font bodyFont;
 
-        public GardenSceneLayout(GardenArt art, Font titleFont, Font bodyFont)
+        public GameUiLayout(GameArtCatalog art, Font titleFont, Font bodyFont)
         {
             this.art = art;
             this.titleFont = titleFont;
             this.bodyFont = bodyFont;
         }
 
-        public void BuildScreens(GardenView view)
+        public void BuildScreens(GameUiReferences view)
         {
             view.Frame = Rect(view.transform, "Portrait Frame", 0, 0, 540, 960);
             view.Frame.gameObject.AddComponent<RectMask2D>();
@@ -46,12 +46,12 @@ namespace VuonMam.Editor
             view.SettingsOverlay.gameObject.SetActive(false);
         }
 
-        public GardenTileView CreateTile()
+        public CropTileView CreateTile()
         {
             var root = new GameObject("Crop Tile", typeof(RectTransform), typeof(Image), typeof(Button),
-                typeof(GardenTileView));
-            var tile = root.GetComponent<GardenTileView>();
-            tile.Rect.sizeDelta = Vector2.one * GardenLevel.TileSize;
+                typeof(CropTileView));
+            var tile = root.GetComponent<CropTileView>();
+            tile.Rect.sizeDelta = Vector2.one * LevelDefinition.TileSize;
             tile.Surface = root.GetComponent<Image>();
             Round(tile.Surface, Cream);
             tile.Surface.pixelsPerUnitMultiplier = 1.65f;
@@ -82,7 +82,7 @@ namespace VuonMam.Editor
             rect.offsetMax = maximum;
         }
 
-        public void BuildHome(GardenView view)
+        private void BuildHome(GameUiReferences view)
         {
             Box(view.Home, "Rain Home Background", 0, 0, 540, 960, Color.white).sprite = art.HomeBackground;
             var wordmark = Box(view.Home, "Sprout Garden Wordmark", 0, 266, 416, 208, Color.white);
@@ -100,11 +100,11 @@ namespace VuonMam.Editor
             Title(face.transform, "Label", "Play", 0, 1, 368, 69, 45, RainShade);
             view.Play = play.gameObject.AddComponent<Button>();
             view.Play.targetGraphic = face;
-            play.gameObject.AddComponent<GardenPressMotion>();
+            play.gameObject.AddComponent<ButtonPressFeedback>();
             view.HomeSettings = BuildSettingsButton(view.Home);
         }
 
-        private void BuildGame(GardenView view)
+        private void BuildGame(GameUiReferences view)
         {
             Box(view.Game, "Rain Garden Background", 0, 0, 540, 960, Color.white).sprite = art.RainBackground;
             view.TileLayer = Rect(view.Game, "Tiles", 0, 61, 504, 470);
@@ -115,7 +115,7 @@ namespace VuonMam.Editor
             Round(Box(view.Game, "Tray Side", 0, trayY - 4, 486, 85, RainGreen));
             var tray = Round(Box(view.Game, "Seed Tray", 0, trayY, 486, 84, RainMint)).rectTransform;
             Round(Box(tray, "Tray Well", 0, 0, 468, 72, new Color32(46, 102, 76, 255)));
-            view.Slots = new RectTransform[GardenRound.TrayCapacity];
+            view.Slots = new RectTransform[TileMatchRound.TrayCapacity];
             for (var i = 0; i < view.Slots.Length; i++)
             {
                 var slot = Round(Box(tray, $"Slot {i + 1:00}", (i - 3) * 65, 0, 63, 64,
@@ -136,11 +136,11 @@ namespace VuonMam.Editor
             Box(ring.transform, "Gear", 0, 0, 31, 31, RainMint).sprite = art.SettingsIcon;
             var button = ring.gameObject.AddComponent<Button>();
             button.targetGraphic = ring;
-            ring.gameObject.AddComponent<GardenPressMotion>();
+            ring.gameObject.AddComponent<ButtonPressFeedback>();
             return button;
         }
 
-        private void BuildResult(GardenView view)
+        private void BuildResult(GameUiReferences view)
         {
             Box(view.Result, "Result Background", 0, 0, 540, 960, Paper);
             view.ResultArt = ArtCard(view.Result, "Result Art", 149, 448, 336, art.Illustration);
@@ -150,7 +150,7 @@ namespace VuonMam.Editor
             view.ReturnHome = Control(view.Result, "Home", "Home", 0, -354, 225, 54, true);
         }
 
-        private void BuildSettings(GardenView view)
+        private void BuildSettings(GameUiReferences view)
         {
             var shade = Box(view.Frame, "Settings Overlay", 0, 0, 540, 960, new Color(0.10f, 0.17f, 0.13f, 0.74f));
             shade.raycastTarget = true;
@@ -251,7 +251,7 @@ namespace VuonMam.Editor
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            image.gameObject.AddComponent<GardenPressMotion>();
+            image.gameObject.AddComponent<ButtonPressFeedback>();
             Label(image.transform, "Label", caption, 0, 1, width - 14, height, secondary ? 21 : 25,
                 secondary ? Dark : Cream);
             return button;

@@ -3,11 +3,11 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace VuonMam.Editor
+namespace SproutPuzzle.Editor
 {
-    internal static class GardenScreenCapture
+    internal static class GameFrameCapture
     {
-        public static byte[] Render(GardenView view, RenderTexture target, Texture2D pixels, bool jpeg = false)
+        public static byte[] Render(GameUiReferences view, RenderTexture target, Texture2D pixels, bool jpeg = false)
         {
             var camera = Camera.main;
             var canvas = view.GetComponent<Canvas>();
@@ -45,7 +45,7 @@ namespace VuonMam.Editor
             }
         }
 
-        public static void SavePreview(GardenView view, string name)
+        public static void SavePreview(GameUiReferences view, string name)
         {
             var args = Environment.GetCommandLineArgs();
             var index = Array.IndexOf(args, "-gardenPreviews");

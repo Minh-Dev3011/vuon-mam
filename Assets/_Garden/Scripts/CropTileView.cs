@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    public sealed class GardenTileView : MonoBehaviour
+    public sealed class CropTileView : MonoBehaviour
     {
         public Button Button;
         public Image Surface;
@@ -14,7 +14,7 @@ namespace VuonMam
 
         public RectTransform Rect => (RectTransform)transform;
 
-        public void Bind(GardenTile tile, Sprite sprite, Action<int> select)
+        public void Bind(TilePlacement tile, Sprite sprite, Action<int> select)
         {
             gameObject.name = $"Tile {tile.Id:00} {tile.Kind}";
             Artwork.sprite = sprite;

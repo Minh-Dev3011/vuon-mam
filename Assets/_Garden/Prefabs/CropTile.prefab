@@ -360,7 +360,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8a4bc3ae33f600a40a0b4ca934d4c76b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VuonMam.GardenTileView
+  m_EditorClassIdentifier: Assembly-CSharp::SproutPuzzle.CropTileView
   Button: {fileID: 6561170165652041293}
   Surface: {fileID: 5510595362941374258}
   Face: {fileID: 4522370691988258903}

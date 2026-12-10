@@ -5,29 +5,23 @@ using UnityEditor;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace VuonMam.Editor
+namespace SproutPuzzle.Editor
 {
-    public static class GardenArtBuilder
+    public static class GameArtImporter
     {
         internal const string ArtFolder = "Assets/_Garden/Art";
-        internal const string ArtPath = "Assets/_Garden/Data/GardenArt.asset";
+        internal const string ArtPath = "Assets/_Garden/Data/GameArtCatalog.asset";
 
-        public static void BuildAndCheck()
+        internal static GameArtCatalog GetOrCreate()
         {
-            GardenChecks.BuildAndCheckGameplay();
-            Verify();
-        }
-
-        internal static GardenArt GetOrCreate()
-        {
-            var current = AssetDatabase.LoadAssetAtPath<GardenArt>(ArtPath);
+            var current = AssetDatabase.LoadAssetAtPath<GameArtCatalog>(ArtPath);
             if (current != null && current.Crops != null && current.Crops.Length == 8 &&
                 current.Crops.All(sprite => sprite != null) &&
                 current.Illustration != null && current.RoundedSurface != null && current.RainBackground != null &&
                 current.SettingsIcon != null && current.HomeBackground != null && current.HomeWordmark != null)
                 return current;
 
-            var art = current == null ? ScriptableObject.CreateInstance<GardenArt>() : current;
+            var art = current == null ? ScriptableObject.CreateInstance<GameArtCatalog>() : current;
             if (art.Illustration == null)
                 art.Illustration = ImportSingle($"{ArtFolder}/Garden-Illustration.png");
             if (art.RoundedSurface == null)
@@ -48,30 +42,6 @@ namespace VuonMam.Editor
                 EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
             return art;
-        }
-
-        internal static void Verify()
-        {
-            var art = AssetDatabase.LoadAssetAtPath<GardenArt>(ArtPath);
-            var expected = Enum.GetNames(typeof(TileKind));
-            GardenChecks.Check(art.Crops.Select(sprite => sprite.name).SequenceEqual(expected) &&
-                art.Crops.All(sprite => sprite.rect.width > 350 && sprite.rect.height > 350 &&
-                    AssetDatabase.GetAssetPath(sprite).EndsWith("/Rain-Crops.png", StringComparison.Ordinal)),
-                "Each crop needs its own correctly sliced sprite.");
-            GardenChecks.Check(art.Illustration.rect.width > 1000 &&
-                art.RoundedSurface.border.x > 0 && art.RainBackground.rect.height > 1500 &&
-                art.SettingsIcon != null, "Illustration, gear or rounded surface was not imported correctly.");
-            GardenChecks.Check(art.HomeBackground != null && art.HomeBackground.rect.height > 1500 &&
-                art.HomeWordmark != null && art.HomeWordmark.rect.width > 1000 &&
-                AssetDatabase.GetAssetPath(art.HomeWordmark) == $"{ArtFolder}/Sprout-Garden-Wordmark.png",
-                "Home needs a portrait background and a separate wordmark.");
-            foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
-            {
-                var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");
-                GardenChecks.Check(font != null && "Play Settings Garden Cleared! Tray Full."
-                    .All(character => character == ' ' || font.HasCharacter(character)), $"Missing English UI glyph in {file}.");
-            }
-            Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, English glyphs.");
         }
 
         private static Sprite ImportSingle(string path)

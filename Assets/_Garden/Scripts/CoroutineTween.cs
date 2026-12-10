@@ -2,9 +2,9 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    public static class GardenMotion
+    public static class CoroutineTween
     {
         public static IEnumerator Tween(float duration, Action<float> update)
         {

@@ -1,9 +1,9 @@
 using UnityEngine;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    [CreateAssetMenu(menuName = "Sprout Garden/Garden Art")]
-    public sealed class GardenArt : ScriptableObject
+    [CreateAssetMenu(menuName = "Sprout Garden/Game Art Catalog")]
+    public sealed class GameArtCatalog : ScriptableObject
     {
         public Sprite[] Crops;
         public Sprite RainBackground;

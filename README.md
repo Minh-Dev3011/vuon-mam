@@ -41,7 +41,7 @@ Each of the eight crop types appears three times. Sixteen upper tiles form three
 
 ### Test routes
 
-Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode. The [level checks](Assets/_Garden/Editor/GardenChecks.cs) contain the same routes.
+Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode. The [level checks](Assets/_Garden/Editor/PuzzleValidation.cs) contain the same routes.
 
 - **Win.** Select `08 10 14 09 13 00 15 19 03 12 22 02 11 18 01 16 20 05 17 21 04 23 06 07`. The board and tray clear.
 - **Loss.** Select `08 09 15 11 16 12 17`. The tray fills with seven different crops and shows **Tray Full!**
@@ -51,13 +51,13 @@ Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode. The
 ## Project layout and verification
 
 - `Assets/Scenes/Main.unity` contains the Canvas and screen hierarchy. The UI can be edited directly in Unity.
-- `Assets/_Garden/Data/Harvest.asset` stores each tile's crop type, placement, and layer. `GardenRound` manages the rules and tray state. `GardenGame` coordinates round actions, `GardenBoard` manages tile views and tray animations, and `GardenScreens` handles transitions, Settings, and results.
+- `Assets/_Garden/Data/Harvest.asset` stores each tile's crop type, placement, and layer. `TileMatchRound` owns the rules and tray state. `RoundController` coordinates round actions. `TileBoardPresenter` manages tile views and tray animations, `ScreenFlowPresenter` handles transitions and results, and `SettingsPanelPresenter` manages the audio settings panel.
 - `Assets/_Garden/Prefabs/CropTile.prefab` serves all eight crop types. Source assets are in `Art` and `Audio`.
 - The Unity batch check opens the saved scene, exercises the UI through raycast clicks, and verifies win and loss, replay, Settings, visual effects, and audio cues. A failed check makes the Editor exit with a nonzero code.
 
 ```powershell
 & $editorPath -batchmode -nographics -projectPath (Get-Location).Path `
-  -executeMethod VuonMam.Editor.GardenPlayCheck.RunExisting -logFile "$env:TEMP/SproutGarden-check.log"
+  -executeMethod SproutPuzzle.Editor.PlayModeBatchRunner.RunExisting -logFile "$env:TEMP/SproutGarden-check.log"
 ```
 
 Set `$editorPath` to the path to Unity **6000.6.8f1** and run the command from the project directory.

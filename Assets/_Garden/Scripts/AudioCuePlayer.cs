@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-namespace VuonMam
+namespace SproutPuzzle
 {
-    public enum GardenCue { Button, PopupOpen, PopupClose, Pick, Match, Win, Lose }
+    public enum AudioCue { Button, PopupOpen, PopupClose, Pick, Match, Win, Lose }
 
-    public sealed class GardenAudio : MonoBehaviour
+    public sealed class AudioCuePlayer : MonoBehaviour
     {
         public const string SoundPreference = "VuonMam.Sound";
         public const string MusicPreference = "VuonMam.Music";
@@ -14,7 +14,7 @@ namespace VuonMam
         public AudioSource MusicSource;
         [SerializeField] private AudioClip[] cues;
 
-        public event Action<GardenCue> CuePlayed;
+        public event Action<AudioCue> CuePlayed;
 
         public bool SoundEnabled => PlayerPrefs.GetInt(SoundPreference, 1) == 1;
         public bool MusicEnabled => PlayerPrefs.GetInt(MusicPreference, 1) == 1;
@@ -27,9 +27,9 @@ namespace VuonMam
 
         private void Start() => MusicSource.Play();
 
-        public AudioClip Clip(GardenCue cue) => cues[(int)cue];
+        public AudioClip Clip(AudioCue cue) => cues[(int)cue];
 
-        public void Play(GardenCue cue)
+        public void Play(AudioCue cue)
         {
             if (!SoundSource.mute)
             {
