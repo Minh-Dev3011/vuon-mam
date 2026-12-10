@@ -7,30 +7,46 @@ namespace SproutPuzzle
     [RequireComponent(typeof(Button))]
     public sealed class ButtonScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
+        private const float PressedScale = 0.94f;
+        private const float ScaleSpeed = 1.45f;
+
         private Button button;
-        private float target = 1;
+        private Coroutine scaleTween;
+        private float targetScale = 1f;
 
         private void Awake() => button = GetComponent<Button>();
 
         public void OnPointerDown(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left && button.IsInteractable())
-                target = 0.94f;
+                ChangeScale(PressedScale);
         }
 
-        public void OnPointerUp(PointerEventData eventData) => target = 1;
-        public void OnPointerExit(PointerEventData eventData) => target = 1;
+        public void OnPointerUp(PointerEventData eventData) => ChangeScale(1f);
+        public void OnPointerExit(PointerEventData eventData) => ChangeScale(1f);
 
         private void OnDisable()
         {
-            target = 1;
+            StopScaleTween();
+            targetScale = 1f;
             transform.localScale = Vector3.one;
         }
 
-        private void Update()
+        private void ChangeScale(float scale)
         {
-            var scale = Mathf.MoveTowards(transform.localScale.x, target, Time.unscaledDeltaTime * 1.45f);
-            transform.localScale = Vector3.one * scale;
+            if (targetScale == scale)
+                return;
+
+            targetScale = scale;
+            StopScaleTween();
+            scaleTween = StartCoroutine(Tween.ScaleTo(transform, scale, ScaleSpeed));
+        }
+
+        private void StopScaleTween()
+        {
+            if (scaleTween != null)
+                StopCoroutine(scaleTween);
+            scaleTween = null;
         }
     }
 }
