@@ -1,70 +1,68 @@
 # Sprout Garden
 
-Demo Unity 2D cho bài test Intern Tech Art. Người chơi thu hoạch rau củ và trái cây bằng cách gom ba tile giống nhau vào khay. Mục tiêu của demo là thể hiện phong cách hình ảnh nhất quán và phản hồi rõ khi chạm tile, bay vào khay, ghép bộ ba và kết thúc ván.
+Sprout Garden is a Unity 2D tile-matching demo for a Technical Art internship exercise. Pick crops from the board and match three of a kind in the tray. The demo focuses on a cohesive visual style and clear feedback when a tile is selected, lands in the tray, joins a match, or ends the round.
 
-## Mở dự án
+## Run the project
 
-1. Mở thư mục dự án bằng Unity Hub với Unity **6000.6.8f1**. Project đã có URP với 2D Renderer.
-2. Mở [scene Main](Assets/Scenes/Main.unity), chọn 9:16 trong Game View rồi bấm **Play** trong Unity.
-3. Trong demo, bấm **Bắt đầu** và chạm hoặc click vào tile sáng. Ba tile cùng loại trong khay tạo một lượt ghép. Bấm **Cài đặt** để điều chỉnh âm thanh.
+1. Open the project in Unity Hub using Unity **6000.6.8f1**. It uses URP with the 2D Renderer.
+2. Open [Main](Assets/Scenes/Main.unity), select a 9:16 aspect ratio in the Game view, and enter Play Mode.
+3. Select **Play**, then tap or click an uncovered tile. Three matching tiles in the tray clear together. Open **Settings** to control audio.
 
-Demo dùng chuột và cảm ứng qua Unity Input System. Scene đã có đầy đủ tham chiếu cho gameplay, UI, ảnh, chuyển động và âm thanh.
+The project supports mouse and touch through the Unity Input System.
 
-## Phạm vi demo
+## Demo scope
 
-| Màn hình | Yêu cầu |
+| Screen | Features |
 | --- | --- |
-| Home | Nút **Play** mở Game và nút **Settings**. |
-| Game | Một level với 24 tile thuộc 8 loại, 2 lớp, khay 7 ô và nút **Settings**. Tile bị che hiển thị tối hơn và khóa thao tác. |
-| Result | Dùng chung cho thắng và thua. Hiển thị tiêu đề tương ứng, **Replay** tạo ván mới và **Home** về màn hình chính. |
-| Settings | Popup dùng từ Home và Game, có bật/tắt **Sound**, **Music** và nút **Đóng**. |
+| Home | **Play** opens the game. The gear opens **Settings**. |
+| Game | One level with 24 tiles across two layers, eight crop types, and a seven-slot tray. Covered tiles appear dim and cannot be selected. |
+| Result | Shows the round outcome. **Play Again** resets the board and **Home** returns to the main menu. |
+| Settings | Shared panel for Home and Game with **Sound Effects**, **Music**, and **Close**. |
 
-**Hướng hình ảnh.** Home và Game cùng dùng chủ đề Vườn sau mưa. Home có logo chữ, giỏ thu hoạch trên nền minh họa toàn màn hình, nút Bắt đầu và bánh răng Cài đặt. Trong Game, tile giấy màu ngà nổi trên nền xanh teal, bên dưới là khay xanh bạc hà. Khi match, hạt màu văng từ khay lúc bộ ba thu nhỏ. Minh họa, sprite, font và giấy phép được ghi trong [tài liệu hình ảnh](Docs/Art.md). Nhạc nền và bảy hiệu ứng âm thanh được tổng hợp riêng cho demo.
+**Art direction.** The Home and Game screens share an after-the-rain garden theme. Home combines a title wordmark, a full-screen harvest illustration, and mint-green controls. On the board, ivory paper tiles sit over a teal background. Colored particles burst from the tray when a match clears. See [Art and credits](Docs/Art.md) for asset sources and licenses. The music and seven sound effects were made for the demo.
 
-**Luật xử lý.** Tile hợp lệ bay vào khay và xếp cạnh tile cùng loại. Đủ ba thì xóa bộ ba và dồn khay. Xử lý match trước khi kiểm tra khay đầy. Thắng khi bàn đã sạch và khay đã xử lý xong bộ cuối. Thua khi khay còn đủ bảy tile sau khi kiểm tra match.
+**Rules.** Uncovered tiles fly to the tray and join tiles of the same type. A group of three clears and the remaining tiles close the gap. The game resolves matches before checking tray capacity. Clear the board and its last match to win. A full tray after match resolution ends the round.
 
-## Kế hoạch 7 ngày
+## Seven-day plan
 
-Tính từ ngày nhận đề. Mỗi ngày có một mốc kiểm tra để biết khi nào có thể chuyển bước.
-
-| Ngày | Việc cần làm | Mốc kiểm tra |
+| Day | Work | Check |
 | --- | --- | --- |
-| 1 | Tạo project và scene Main. Chốt chủ đề, sơ đồ level và wireframe Home, Game, Result, Settings. | Mở được project. Wireframe đặt vừa bàn và khay 7 ô ở 9:16. |
-| 2 | Dựng prefab tile và khay bằng placeholder. Nhập level. Xử lý lớp che, chọn tile, gom nhóm, match, dồn khay, thắng và thua. | Chạy được cả ba kịch bản level bên dưới bằng placeholder. |
-| 3 | Nối Home → Game → Result, Replay và Home. Dùng chung popup Settings. Nối Sound và Music vào hai nhóm âm lượng. | Đi hết flow thắng và thua. Replay đặt lại bàn và khay. Popup chặn thao tác vào bàn khi đang mở. |
-| 4 | Hoàn thiện 8 icon, tile hai trạng thái, khay, nền, nút và panel. Thay placeholder và căn lại bố cục. | Nhận ra từng loại tile khi thu nhỏ. Phân biệt được tile mở và tile bị che. |
-| 5 | Làm phản hồi nhấn nút, mở/đóng popup, chuyển màn hình, chọn tile, bay vào khay, xóa bộ ba và dồn khay. Thêm VFX match và kết quả. | Người xem theo dõi được tile từ bàn đến khay. Hiệu ứng match kết thúc trước khi chuyển Result. |
-| 6 | Gắn SFX cho nút, mở/đóng popup, chọn tile, match, thắng và thua. Cân âm lượng. Test bấm nhanh, mở Settings giữa ván và Replay nhiều lần. | Các toggle tác động đúng lên âm thanh. Không phát sinh tile trùng, kẹt thao tác hay lỗi Console. |
-| 7 | Kiểm tra project từ bản clone sạch, rà asset và ghi hướng dẫn chạy. Quay clip rồi chuẩn bị link GitHub hoặc GitLab để nộp. | Repo mở và chạy được. Clip có Home → Game → Result thắng và cảnh mở Settings. |
+| 1 | Create the project and Main scene. Choose a theme and sketch the level, Home, Game, Result, and Settings. | Confirm the board and tray fit at 9:16. |
+| 2 | Build the tile prefab and tray with placeholders. Add coverage, selection, matching, and round outcomes. | Run the win, loss, and seventh-slot match routes with placeholders. |
+| 3 | Wire the screen flow and shared Settings panel. Connect the audio controls. | Verify both outcomes, replay, return to Home, and input blocking while Settings is open. |
+| 4 | Finish the eight crop icons, backgrounds, tray, controls, and panels. | Check crop recognition at phone size and contrast between uncovered and covered tiles. |
+| 5 | Animate presses, screen transitions, tile selection, flights, matches, and tray movement. | Verify that the tile stays easy to follow and the final match resolves before Result. |
+| 6 | Add sound cues and adjust audio levels. Test fast taps, mid-round Settings, and repeated replays. | Verify audio toggles and confirm that input stays consistent. |
+| 7 | Check a clean clone, review asset credits, and record the submission video. | Confirm the project runs and the video shows Settings and a full winning round. |
 
-## Thiết kế level
+## Level layout
 
-Có tám loại tile, mỗi loại xuất hiện ba lần. Lớp trên có 16 tile xếp sát thành ba cụm, cụm giữa thấp hơn hai bên. Tám tile lớp dưới đặt lệch để lộ một phần icon. Một tile ở lớp dưới chỉ sáng và nhận thao tác khi mọi tile lớp trên đang che nó đã được lấy.
+Each of the eight crop types appears three times. Sixteen upper tiles form three tight groups, with the center group offset downward. The eight lower tiles are offset so parts of their icons remain visible. A lower tile becomes selectable once all tiles covering it have been removed.
 
-### Kiểm thử level
+### Test routes
 
-Dùng số ID trên tên đối tượng `Tile NN` trong Hierarchy khi chạy Play Mode. Các chuỗi này cũng có trong [bài kiểm tra level](Assets/_Garden/Editor/GardenChecks.cs).
+Use the ID on each `Tile NN` object in the Unity Hierarchy during Play Mode. The [level checks](Assets/_Garden/Editor/GardenChecks.cs) contain the same routes.
 
-- **Thắng.** Chọn `08 10 14 09 13 00 15 19 03 12 22 02 11 18 01 16 20 05 17 21 04 23 06 07`. Bàn và khay rỗng sau bộ cuối.
-- **Thua.** Chọn `08 09 15 11 16 12 17`. Khay có bảy loại khác nhau và chuyển sang Result thua.
-- **Match ở ô thứ 7.** Chọn `08 09 15 11 16 10 14`. Ba tile dâu biến mất, khay còn bốn loại và ván tiếp tục.
-- **Tile bị che.** Đầu ván, tile `01` bị khóa. Lấy `09 10 11 12` để mở khóa.
+- **Win.** Select `08 10 14 09 13 00 15 19 03 12 22 02 11 18 01 16 20 05 17 21 04 23 06 07`. The board and tray clear.
+- **Loss.** Select `08 09 15 11 16 12 17`. The tray fills with seven different crops and shows **Tray Full!**
+- **Match in the seventh slot.** Select `08 09 15 11 16 10 14`. The three strawberries clear and the round continues with four different crops in the tray.
+- **Covered tile.** Tile `01` is locked at the start. Remove `09 10 11 12` to uncover it.
 
-## Cấu trúc và kiểm thử
+## Project layout and verification
 
-- `Assets/Scenes/Main.unity` chứa Canvas và ba màn hình. Các phần tử UI có thể chỉnh trực tiếp trong Unity.
-- `Assets/_Garden/Data/Harvest.asset` lưu loại, vị trí và lớp của từng tile. `GardenRound` xử lý luật và trạng thái khay. `GardenGame` điều phối input, UI và animation.
-- `Assets/_Garden/Prefabs/CropTile.prefab` dùng chung cho cả tám loại tile. `Art` và `Audio` chứa asset nguồn tương ứng.
-- Chạy bài kiểm tra tích hợp bằng Unity Editor ở chế độ batch. Bài kiểm tra mở scene đã lưu, dùng raycast UI, chạy thắng và thua, kiểm tra Replay, Settings, VFX và số lần phát từng hiệu ứng âm thanh. Editor trả mã thoát khác 0 nếu một kiểm tra thất bại.
+- `Assets/Scenes/Main.unity` contains the Canvas and screen hierarchy. The UI can be edited directly in Unity.
+- `Assets/_Garden/Data/Harvest.asset` stores the crop type, placement, and layer of each tile. `GardenRound` manages the rules and tray state. `GardenGame` handles input, UI, and animation.
+- `Assets/_Garden/Prefabs/CropTile.prefab` serves all eight crop types. Source assets are in `Art` and `Audio`.
+- The Unity batch check opens the saved scene, exercises the UI through raycast clicks, and verifies win and loss, replay, Settings, visual effects, and audio cues. A failed check makes the Editor exit with a nonzero code.
 
 ```powershell
 & $editorPath -batchmode -nographics -projectPath (Get-Location).Path `
-  -executeMethod VuonMam.Editor.GardenPlayCheck.RunExisting -logFile "$env:TEMP/VuonMam-check.log"
+  -executeMethod VuonMam.Editor.GardenPlayCheck.RunExisting -logFile "$env:TEMP/SproutGarden-check.log"
 ```
 
-`$editorPath` là đường dẫn tới `Unity.exe` phiên bản 6000.6.8f1. Chạy lệnh từ thư mục gốc của project.
+Set `$editorPath` to the path to Unity **6000.6.8f1** and run the command from the project directory.
 
-## Tiêu chí bản nộp
+## Submission checklist
 
-- Project trên GitHub hoặc GitLab mở được từ bản clone sạch. Repository giữ `Assets`, `Packages` và `ProjectSettings` cùng các file `.meta`.
-- Clip quay liên tục từ Home, mở và đóng Settings, chơi đến Result thắng.
+- The project runs from a clean GitHub or GitLab clone. Include `Assets`, `Packages`, `ProjectSettings`, and the Unity `.meta` files.
+- The video runs continuously from Home through Settings and a winning round.

@@ -68,10 +68,10 @@ namespace VuonMam.Editor
             foreach (var file in new[] { "Fraunces.ttf", "BeVietnamPro-Medium.ttf" })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>($"{ArtFolder}/Fonts/{file}");
-                GardenSceneBuilder.Check(font != null && "Bắt đầu Cài đặt Hiệu ứng Chơi lại"
-                    .All(character => character == ' ' || font.HasCharacter(character)), $"Missing Vietnamese glyph in {file}.");
+                GardenSceneBuilder.Check(font != null && "Play Settings Garden Cleared! Tray Full."
+                    .All(character => character == ' ' || font.HasCharacter(character)), $"Missing English UI glyph in {file}.");
             }
-            Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, Vietnamese glyphs.");
+            Debug.Log("VUONMAM_GATE_4: eight named crop sprites, large illustration, sliced surfaces, English glyphs.");
         }
 
         private static Sprite ImportSingle(string path)

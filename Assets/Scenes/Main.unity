@@ -1784,7 +1784,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "B\u1EAFt \u0111\u1EA7u"
+  m_Text: Play
 --- !u!222 &963296923
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1844,7 +1844,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "M\u1ED9t v\u1EE5 thu ho\u1EA1ch tr\u1ECDn v\u1EB9n"
+  m_Text: A perfect harvest.
 --- !u!222 &979350008
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2152,7 +2152,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "C\xE0i \u0111\u1EB7t"
+  m_Text: Settings
 --- !u!222 &1101104657
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2673,7 +2673,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Trang ch\u1EE7"
+  m_Text: Home
 --- !u!222 &1236987927
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3339,7 +3339,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "V\u01B0\u1EDDn \u0111\xE3 s\u1EA1ch!"
+  m_Text: Garden Cleared!
 --- !u!222 &1485513925
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3418,7 +3418,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "B\u1EADt"
+  m_Text: On
 --- !u!222 &1515769708
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3911,7 +3911,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "B\u1EADt"
+  m_Text: On
 --- !u!222 &1636857052
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4453,7 +4453,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\u0110\xF3ng"
+  m_Text: Close
 --- !u!222 &1753667921
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5113,7 +5113,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Ch\u01A1i l\u1EA1i"
+  m_Text: Play Again
 --- !u!222 &1916893385
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5417,7 +5417,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Hi\u1EC7u \u1EE9ng"
+  m_Text: Sound Effects
 --- !u!222 &2049916942
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5496,7 +5496,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Nh\u1EA1c n\u1EC1n"
+  m_Text: Music
 --- !u!222 &2087345793
 CanvasRenderer:
   m_ObjectHideFlags: 0

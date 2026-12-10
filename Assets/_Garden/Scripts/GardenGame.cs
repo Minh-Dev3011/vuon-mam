@@ -159,8 +159,8 @@ namespace VuonMam
         private void PrepareResult(RoundOutcome outcome)
         {
             var won = outcome == RoundOutcome.Won;
-            view.ResultTitle.text = won ? "Vườn đã sạch!" : "Khay đầy rồi!";
-            view.ResultSubtitle.text = won ? "Một vụ thu hoạch trọn vẹn" : "Thử gom theo từng bộ ba nhé";
+            view.ResultTitle.text = won ? "Garden Cleared!" : "Tray Full!";
+            view.ResultSubtitle.text = won ? "A perfect harvest." : "Try matching three of a kind.";
             view.ResultArt.sprite = won ? art.Illustration : art.Crop(TileKind.Pumpkin);
             audio.Play(won ? GardenCue.Win : GardenCue.Lose);
             if (won)
@@ -273,8 +273,8 @@ namespace VuonMam
 
         private void RefreshSettings()
         {
-            view.SoundState.text = audio.SoundEnabled ? "Bật" : "Tắt";
-            view.MusicState.text = audio.MusicEnabled ? "Bật" : "Tắt";
+            view.SoundState.text = audio.SoundEnabled ? "On" : "Off";
+            view.MusicState.text = audio.MusicEnabled ? "On" : "Off";
         }
     }
 }

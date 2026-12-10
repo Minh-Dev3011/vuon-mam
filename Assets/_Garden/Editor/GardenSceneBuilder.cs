@@ -173,7 +173,7 @@ namespace VuonMam.Editor
             var face = Round(Box(play.transform, "Paper Face", 0, 4, 402, 83,
                 new Color32(200, 222, 167, 255)));
             face.pixelsPerUnitMultiplier = 0.75f;
-            Title(face.transform, "Label", "Bắt đầu", 0, 1, 368, 69, 45, RainShade);
+            Title(face.transform, "Label", "Play", 0, 1, 368, 69, 45, RainShade);
             view.Play = play.gameObject.AddComponent<Button>();
             view.Play.targetGraphic = face;
             play.gameObject.AddComponent<GardenPressMotion>();
@@ -220,10 +220,10 @@ namespace VuonMam.Editor
         {
             Box(view.Result, "Result Background", 0, 0, 540, 960, Paper);
             view.ResultArt = ArtCard(view.Result, "Result Art", 149, 448, 336, art.Illustration);
-            view.ResultTitle = Title(view.Result, "Result Title", "Vườn đã sạch!", 0, -91, 486, 84, 57, Dark);
-            view.ResultSubtitle = Label(view.Result, "Result Subtitle", "Một vụ thu hoạch trọn vẹn", 0, -155, 480, 48, 22, Dark);
-            view.Replay = Control(view.Result, "Replay", "Chơi lại", 0, -267, 278, 70);
-            view.ReturnHome = Control(view.Result, "Home", "Trang chủ", 0, -354, 225, 54, true);
+            view.ResultTitle = Title(view.Result, "Result Title", "Garden Cleared!", 0, -91, 486, 84, 57, Dark);
+            view.ResultSubtitle = Label(view.Result, "Result Subtitle", "A perfect harvest.", 0, -155, 480, 48, 22, Dark);
+            view.Replay = Control(view.Result, "Replay", "Play Again", 0, -267, 278, 70);
+            view.ReturnHome = Control(view.Result, "Home", "Home", 0, -354, 225, 54, true);
         }
 
         private static void BuildSettings(GardenView view)
@@ -234,15 +234,15 @@ namespace VuonMam.Editor
             view.SettingsOverlay.gameObject.AddComponent<CanvasGroup>();
             view.SettingsPanel = Round(Box(view.SettingsOverlay, "Settings Panel", 0, 0, 422, 369, Cream)).rectTransform;
             var panel = view.SettingsPanel;
-            Title(panel, "Title", "Cài đặt", 0, 124, 368, 60, 48, Dark);
+            Title(panel, "Title", "Settings", 0, 124, 368, 60, 48, Dark);
             Round(Box(panel, "Divider", 0, 79, 345, 2, Ochre));
-            Label(panel, "Sound Label", "Hiệu ứng", -83, 40, 218, 48, 26, Dark);
-            Label(panel, "Music Label", "Nhạc nền", -83, -37, 218, 48, 26, Dark);
-            view.Sound = Control(panel, "Sound", "Bật", 115, 40, 121, 54, true);
-            view.Music = Control(panel, "Music", "Bật", 115, -37, 121, 54, true);
+            Label(panel, "Sound Label", "Sound Effects", -83, 40, 218, 48, 26, Dark);
+            Label(panel, "Music Label", "Music", -83, -37, 218, 48, 26, Dark);
+            view.Sound = Control(panel, "Sound", "On", 115, 40, 121, 54, true);
+            view.Music = Control(panel, "Music", "On", 115, -37, 121, 54, true);
             view.SoundState = view.Sound.GetComponentInChildren<Text>();
             view.MusicState = view.Music.GetComponentInChildren<Text>();
-            view.CloseSettings = Control(panel, "Close", "Đóng", 0, -118, 224, 56);
+            view.CloseSettings = Control(panel, "Close", "Close", 0, -118, 224, 56);
         }
 
         private static Image ArtCard(Transform parent, string name, float y, float width, float height, Sprite sprite)
@@ -385,9 +385,15 @@ namespace VuonMam.Editor
             var homeArt = AssetDatabase.LoadAssetAtPath<GardenArt>(GardenArtBuilder.ArtPath);
             Check(homeArt.HomeWordmark != null &&
                 view.Home.GetComponentsInChildren<Text>(true).Select(label => label.text)
-                    .SequenceEqual(new[] { "Bắt đầu" }) &&
+                    .SequenceEqual(new[] { "Play" }) &&
                 view.Home.GetComponentsInChildren<Image>(true).Any(image => image.sprite == homeArt.HomeWordmark),
                 "The Home scene needs the wordmark and a single labeled action.");
+            Check(view.SettingsPanel.GetComponentsInChildren<Text>(true).Select(label => label.text)
+                    .SequenceEqual(new[] { "Settings", "Sound Effects", "Music", "On", "On", "Close" }),
+                "The Settings panel must use English labels and default states.");
+            Check(view.Result.GetComponentsInChildren<Text>(true).Select(label => label.text)
+                    .SequenceEqual(new[] { "Garden Cleared!", "A perfect harvest.", "Play Again", "Home" }),
+                "The Result scene must use English labels.");
             Check(scene.GetRootGameObjects().Any(root => root.GetComponent<InputSystemUIInputModule>() != null),
                 "UI input module missing.");
             Check(EditorBuildSettings.scenes.Any(entry => entry.enabled && entry.path == ScenePath),

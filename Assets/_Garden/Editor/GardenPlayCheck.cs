@@ -120,11 +120,15 @@ namespace VuonMam.Editor
                 GardenSceneBuilder.Check(audio.SoundEnabled != soundEnabled && audio.MusicEnabled != musicEnabled &&
                     audio.SoundSource.mute == !audio.SoundEnabled && audio.MusicSource.mute == !audio.MusicEnabled,
                     "Settings must update preferences and mute channels independently.");
+                GardenSceneBuilder.Check(view.SoundState.text == "Off" && view.MusicState.text == "Off",
+                    "Disabled audio controls must show Off.");
                 var numberMuted = played.Count;
                 audio.Play(GardenCue.Match);
                 GardenSceneBuilder.Check(played.Count == numberMuted, "Muted effects still emit a cue.");
                 Click(view.Sound);
                 Click(view.Music);
+                GardenSceneBuilder.Check(view.SoundState.text == "On" && view.MusicState.text == "On",
+                    "Enabled audio controls must show On.");
                 Click(view.CloseSettings);
                 do { yield return null; } while (game.IsBusy);
                 Click(view.Play);
@@ -175,7 +179,8 @@ namespace VuonMam.Editor
                 }
                 GardenSceneBuilder.Check(sawMatchEffect && !view.Transition.gameObject.activeSelf,
                     "Match needs VFX and must clear the transition after the final move.");
-                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf && view.ResultTitle.text == "Vườn đã sạch!",
+                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf &&
+                    view.ResultTitle.text == "Garden Cleared!" && view.ResultSubtitle.text == "A perfect harvest.",
                     "Winning sequence must show the shared Result screen.");
                 GardenScreenCapture.SavePreview(view, "Result");
                 Click(view.Replay);
@@ -188,8 +193,10 @@ namespace VuonMam.Editor
                     Click(FindTile(view, id).Button);
                     do { yield return null; } while (game.IsBusy);
                 }
-                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf && view.ResultTitle.text == "Khay đầy rồi!",
+                GardenSceneBuilder.Check(view.Result.gameObject.activeSelf &&
+                    view.ResultTitle.text == "Tray Full!" && view.ResultSubtitle.text == "Try matching three of a kind.",
                     "Losing sequence must show the matching Result state.");
+                GardenScreenCapture.SavePreview(view, "Defeat");
                 Click(view.Replay);
                 do { yield return null; } while (game.IsBusy);
                 GardenSceneBuilder.Check(view.TileLayer.childCount == 24 && view.EffectsLayer.childCount == 0,

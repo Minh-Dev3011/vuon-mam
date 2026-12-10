@@ -99,7 +99,7 @@ namespace VuonMam.Editor
                     if (actions.Count == 0 && !game.IsBusy && resultSince < 0)
                     {
                         GardenSceneBuilder.Check(view.Result.gameObject.activeSelf &&
-                            view.ResultTitle.text == "Vườn đã sạch!", "The recording must end in a win.");
+                            view.ResultTitle.text == "Garden Cleared!", "The recording must end in a win.");
                         resultSince = time;
                     }
                     if (resultSince >= 0 && time - resultSince > 2)
